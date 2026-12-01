@@ -1,0 +1,518 @@
+# ===================================================================
+#  DontSplash - English
+#  Legacy colours (&a, &#ff8800) and MiniMessage (<gradient:#00c6ff:#0072ff>text</gradient>) both work.
+#  An empty text ("") turns that message off.
+#  %prefix% is replaced by the prefix below in every message.
+# ===================================================================
+file-version: 1
+
+prefix: "&8[&bDontSplash&8]&r "
+
+general:
+  players-only: "%prefix%&cOnly players can do that."
+  no-permission: "%prefix%&cYou can't do that."
+  usage: "%prefix%&7Usage: &f%usage%"
+  unknown-player: "%prefix%&c%player% has never played here."
+
+state:
+  lobby: "Lobby"
+  waiting: "Waiting"
+  playing: "Playing"
+  spectating: "Spectating"
+  setup: "Setup"
+
+difficulty:
+  easy: "&aEasy"
+  normal: "&eNormal"
+  hard: "&cHard"
+
+match-state:
+  waiting: "&aWaiting &7(%current%/%max%)"
+  starting: "&eStarting in %seconds%s"
+  playing: "&6Playing"
+  ending: "&7Finished"
+
+stats:
+  games_played: "Games played"
+  wins: "Wins"
+  losses: "Losses"
+  eliminations: "Caught by the creature"
+  totems_used: "Totems used"
+  levels_completed: "Levels completed"
+  matches_created: "Matches created"
+  time_played: "Time played"
+  best_time: "Best time"
+  last_time: "Last time"
+  win_streak: "Win streak"
+  best_win_streak: "Best win streak"
+
+top:
+  empty-name: "---"
+  empty-value: "0"
+
+titles:
+  lobby-join:
+    title: "&b&lDONT SPLASH"
+    subtitle: "&7Welcome, &f%player%"
+  match-create:
+    title: "&a&lMatch created"
+    subtitle: "&7%map% &8- &7waiting for players"
+  match-join:
+    title: "&b&l%match%"
+    subtitle: "&7%map% &8- &7waiting for players"
+  arena-enter:
+    title: "&3&lDON'T SPLASH"
+    subtitle: "&7It hears everything. &f%levels% &7levels."
+  checkpoint:
+    title: "&a&lCheckpoint"
+    subtitle: "&7Level &f%level%&7/&f%levels%"
+  totem:
+    title: "&6&lSaved by a totem"
+    subtitle: "&7%totems% left - back to the checkpoint"
+  lose:
+    title: "&c&lCAUGHT"
+    subtitle: "&7You are out of the match"
+  win:
+    title: "&6&lYOU MADE IT"
+    subtitle: "&7Time: &f%time%"
+  countdown:
+    title: "&e&l%seconds%"
+    subtitle: "&7Get ready..."
+
+match:
+  name: "%owner%'s Party"
+  public: "&aPublic"
+  private: "&7Private"
+  created: "%prefix%&aYou created &f%match% &8(&7%map%, %max% players, %difficulty%&8, %privacy%&8)"
+  player-joined: "%prefix%&f%player% &7joined the match &8(&a%current%&7/&a%max%&8)"
+  player-left: "%prefix%&f%player% &7left the match &8(&a%current%&7/&a%max%&8)"
+  player-left-game: "%prefix%&f%player% &7left the match."
+  owner-left: "%prefix%&cThe owner left: the match is cancelled."
+  countdown: "%prefix%&7Starting in &e%seconds%&7..."
+  countdown-stopped: "%prefix%&cSomebody left: waiting for players again."
+  force-started: "%prefix%&f%player% &astarted the match."
+  force-start-off: "%prefix%&cMatches start only when they are full."
+  started: "%prefix%&7The match started on &f%map% &8(&f%levels% &7levels, &f%minutes% &7minutes). &bDon't make a splash."
+  arena-broken: "%prefix%&cThis arena can not be played right now. The match was cancelled."
+  level-reached: "%prefix%&aLevel &f%level%&a/&f%levels%&a. A new creature is listening."
+  player-level: "%prefix%&f%player% &7reached level &f%level%&7/&f%levels%&7."
+  player-finished: "%prefix%&6%player% &ecrossed the last goal in &f%time%&e!"
+  player-eliminated: "%prefix%&c%player% &7was caught on level &f%level%&7."
+  hazards: "%prefix%&cLevel %level% hazards: %hazards%"
+  totem-used: "%prefix%&6A totem saved you. &7Totems left: &f%totems%"
+  time-warning: "%prefix%&e%minutes% minute(s) left!"
+  time-up: "%prefix%&cTime is up!"
+  end-winners: "%prefix%&6Winners: &f%winners%"
+  end-no-winner: "%prefix%&7Nobody made it this time."
+  cancelled: "%prefix%&cThe match was cancelled."
+  cancelled-by: "%prefix%&c%player% cancelled the match."
+  not-in-match: "%prefix%&cYou are not in a match."
+  not-owner: "%prefix%&cYou don't own a match that is waiting."
+  no-other-match: "%prefix%&7There is no other match waiting. Back to the lobby."
+  info:
+    - "&8&m                              "
+    - "&b&l%match%"
+    - "&7Map: &f%map%"
+    - "&7Players: &f%players%&7/&f%max%"
+    - "&7Difficulty: %difficulty%"
+    - "&7Access: %privacy%"
+    - "&7Time: &f%time%"
+    - "&8&m                              "
+  request:
+    received: "%prefix%&f%player% &7wants to join your match."
+    accept-button: "&a&l[ACCEPT]"
+    deny-button: "&c&l[DENY]"
+    accept-hover: "&aLet %player% in"
+    deny-hover: "&cSay no to %player%"
+    accepted-owner: "%prefix%&aYou let %player% in."
+    denied-owner: "%prefix%&7You said no to %player%."
+    denied: "%prefix%&cThe owner of %match% said no."
+    expired: "%prefix%&7Your request to %match% expired."
+    none: "%prefix%&cThat player has no pending request."
+  join-result:
+    joined: ""
+    requested: "%prefix%&7Request sent to &f%owner%&7. Wait for an answer."
+    already_requested: "%prefix%&7You already asked to join that match."
+    full: "%prefix%&cThat match is full."
+    started: "%prefix%&cThat match already started."
+    already_in_match: "%prefix%&cYou are already in a match."
+    no_match: "%prefix%&cThere is no match waiting for players right now."
+    not_in_lobby: "%prefix%&cYou can only join from the lobby."
+    cancelled: "%prefix%&cYou can't join that match."
+  create-result:
+    created: ""
+    already_owner: "%prefix%&cYou already have a match. Cancel it first (/game cancel)."
+    already_in_match: "%prefix%&cLeave your match first."
+    not_in_lobby: "%prefix%&cYou can only create a match from the lobby."
+    no_arena: "%prefix%&cThat map is not available."
+    invalid_settings: "%prefix%&cThose settings are not valid."
+    no_waiting_room: "%prefix%&cThe waiting room is not set yet. Ask an admin (/dontsplash setwaiting)."
+    cancelled: "%prefix%&cYou can't create a match right now."
+
+hazards:
+  none: "&7none"
+  separator: "&7, "
+  fog: "&7Fog"
+  darkness: "&8Darkness"
+  heavy-water: "&9Heavy water"
+  blackout: "&0&lBlackout"
+
+spectator:
+  watching: "&7Watching &f%target% &8- &7crouch to stop"
+  teleported: "&7Teleported to &f%target% &8(%position%/%total%)"
+  nobody: "%prefix%&7Nobody is running any more."
+  not-spectating: "%prefix%&cYou are not spectating."
+  creature: "the creature"
+
+cosmetics:
+  disabled: "%prefix%&cCosmetics are turned off."
+  bought: "%prefix%&aYou bought %cosmetic% &7for &6%price%&7. It is yours for good and you are wearing it."
+  result:
+    not_for_sale: "%prefix%&cThat cosmetic can not be bought."
+    no_money: "%prefix%&cYou need &6%price%&c."
+    no_economy: "%prefix%&cThere is no economy to pay with."
+
+economy:
+  name-singular: "coin"
+  name-plural: "coins"
+  format-singular: "%amount% coin"
+  format-plural: "%amount% coins"
+  balance: "%prefix%&7Your coins: &6%balance%"
+  balance-other: "%prefix%&7%player% has &6%balance%"
+  bad-amount: "%prefix%&cThe amount must be a positive number."
+  changed: "%prefix%&a%player% now has &6%balance%"
+  change-failed: "%prefix%&cCould not change %player%'s coins (not enough?). They have &6%balance%"
+
+shop:
+  names:
+    snowballs: "&f+3 Snowballs"
+    feather: "&e+1 Feather"
+    totem: "&6+1 Totem"
+    spyglass: "&bSpyglass"
+  bought: "%prefix%&aBought %item% &7for &6%price% &8(%bought%/%max%). &7You get it when your next match starts."
+  result:
+    no_money: "%prefix%&cYou need &6%price%&c."
+    limit: "%prefix%&cYou already bought the most allowed for one match (%max%)."
+    wrong_state: "%prefix%&cThe shop is only open in the lobby and the waiting room."
+    no_economy: "%prefix%&cThere is no economy to pay with."
+    unknown: "%prefix%&cThat item is not sold any more."
+    no_permission: "%prefix%&cYou can not buy that one."
+
+menus:
+  close:
+    name: "&c&lClose"
+  back:
+    name: "&7&lBack"
+  create:
+    title: "&8Create a match"
+    map:
+      name: "&b&lMap: &f%map%"
+      lore:
+        - "&7%description%"
+        - "&7Levels: &f%levels%"
+        - ""
+        - "&eClick to choose another map"
+    no-map:
+      name: "&c&lNo map available"
+      lore:
+        - "&7An admin has to build one first."
+    players:
+      name: "&a&lPlayers: &f%players%"
+      lore:
+        - "&7How many players this match takes."
+        - ""
+        - "&7Left click: &a+1  &7Right click: &c-1"
+        - "&7Shift: &f5 at a time"
+        - "&8From 1 to %limit%"
+    difficulty:
+      name: "&e&lDifficulty: %difficulty%"
+      lore:
+        - "&7The creature gets faster level by level."
+        - "&7Harder = faster and sharper hearing."
+        - ""
+        - "%list%"
+        - ""
+        - "&eClick to change"
+    public:
+      name: "&a&lPublic"
+      lore:
+        - "&7Anybody can join."
+        - ""
+        - "&eClick: make it private"
+    private:
+      name: "&7&lPrivate"
+      lore:
+        - "&7You accept or deny every player"
+        - "&7with a clickable message."
+        - ""
+        - "&eClick: make it public"
+    winners-many:
+      name: "&6&lWinners: everybody who finishes"
+      lore:
+        - "&7The match goes on until everybody"
+        - "&7finishes or is caught."
+        - ""
+        - "&eClick: only the first one wins"
+    winners-one:
+      name: "&6&lWinner: only the first one"
+      lore:
+        - "&7The first player across the last goal"
+        - "&7wins and the match ends."
+        - ""
+        - "&eClick: everybody who finishes wins"
+    confirm:
+      name: "&a&lCreate the match"
+      lore:
+        - "&7Map: &f%map%"
+        - "&7Players: &f%players%"
+        - "&7Difficulty: %difficulty%"
+        - "&7Access: %privacy%"
+  maps:
+    title: "&8Choose a map"
+    entry:
+      name: "&b&l%map%"
+      lore:
+        - "&7%description%"
+        - "&7Levels: &f%levels%"
+        - ""
+        - "&eClick to choose"
+  list:
+    title: "&8Matches &7(%page%/%pages%)"
+    entry:
+      name: "&b&l%match%"
+      lore:
+        - "&7Players: &f%players%&7/&f%max%"
+        - "&7Map: &f%map% &8(%levels% levels)"
+        - "&7Difficulty: %difficulty%"
+        - "&7Access: %privacy%"
+        - "&7%description%"
+        - ""
+        - "%state%"
+        - "%action%"
+    action:
+      join: "&eClick to join"
+      request: "&eClick to ask to join"
+      full: "&cFull"
+      started: "&cAlready playing"
+      yours: "&aYou are in this match"
+    empty:
+      name: "&7No matches right now"
+      lore:
+        - "&7Create one and others will join."
+    previous:
+      name: "&7« Previous page"
+    next:
+      name: "&7Next page »"
+    refresh:
+      name: "&eRefresh"
+    create:
+      name: "&b&lCreate a match"
+      lore:
+        - "&7Your own match, your rules."
+    random:
+      name: "&d&lRandom match"
+      lore:
+        - "&7Join any public match that is waiting."
+  shop:
+    title: "&8Shop - next match only"
+    entry:
+      name: "%item%"
+      lore:
+        - "&7Only for your next match:"
+        - "&7used or not, it is gone when it ends."
+        - ""
+        - "&7Price: &6%price%"
+        - "&7Bought: &f%bought%&7/&f%max%"
+        - ""
+        - "%state%"
+    state:
+      buy: "&eClick to buy"
+      limit: "&cMaximum reached"
+      no-money: "&cNot enough coins"
+    balance:
+      name: "&6&lYour coins"
+      lore:
+        - "&f%balance%"
+        - "&7Win and play matches to earn more."
+  cosmetic-shop:
+    title: "&8Cosmetics shop"
+    category-title: "&8Cosmetics shop - %category%"
+    category-lore:
+      - "&7Owned: &f%owned%&7/&f%count%"
+      - ""
+      - "&eClick to browse"
+    entry-lore:
+      - "%style%"
+      - "&7Price: &6%price%"
+      - ""
+      - "%state%"
+    state:
+      owned: "&aOwned &7(choose it from your cosmetics item)"
+      not-for-sale: "&7Only with a rank"
+      buy: "&eClick to buy"
+      no-money: "&cNot enough coins"
+    style:
+      trail: "&8Style: trail"
+      helix: "&8Style: helix"
+      halo: "&8Style: halo"
+      orbit: "&8Style: orbit"
+      cloud: "&8Style: cloud"
+      ring: "&8Style: ring"
+      spiral: "&8Style: spiral"
+  profile:
+    title: "&8Profile of %player%"
+    head:
+      name: "&b&l%player%"
+      lore:
+        - "&7Wins: &f%wins%"
+        - "&7Games: &f%games%"
+    stat: "&7%stat%: &f%value%"
+  cosmetics:
+    title: "&8Cosmetics"
+    category-title: "&8Cosmetics - %category%"
+    category-lore:
+      - "&7Selected: &f%selected%"
+      - "&7Available: &f%count%"
+      - ""
+      - "&eClick to open"
+    none-selected: "none"
+    trails:
+      name: "&c&lTrails"
+    projectiles:
+      name: "&e&lProjectile trails"
+    glows:
+      name: "&d&lGlow colours"
+    entry-lore:
+      - ""
+      - "%state%"
+    state:
+      selected: "&aSelected &7(click to remove)"
+      click: "&eClick to select"
+      locked: "&cLocked"
+    empty:
+      name: "&7Nothing here yet"
+      lore:
+        - "&7Buy cosmetics at the &dCOSMETICS &7NPC."
+    remove:
+      name: "&c&lRemove"
+
+setup:
+  leave-match-first: "%prefix%&cLeave your match first (/lobby)."
+  bad-name: "%prefix%&cArena ids use letters, numbers, - and _ (up to 32)."
+  in-use: "%prefix%&cSomebody is already editing that arena."
+  exists: "%prefix%&cArena %arena% already exists. Use /arena edit %arena% to add levels."
+  unknown-arena: "%prefix%&cThere is no arena called %arena%."
+  started: "%prefix%&aSetup mode for &f%arena%&a. You can build freely; the tutorial below tells you what comes next."
+  started-edit: "%prefix%&aEditing &f%arena% &a(%levels% levels). New levels are added after the last one; /arena undo removes the last one."
+  not-in-setup: "%prefix%&cYou are not building an arena (/arena create <id>)."
+  cancelled: "%prefix%&7Setup closed without saving."
+  spawn-set: "%prefix%&aStart of level %level% set here (position and facing)."
+  spawn-automatic: "%prefix%&7Level %level% starts where level %previous% ends: its start is set already."
+  goal-set: "%prefix%&aGoal of level %level% set here. Put a pressure plate on it."
+  same-world: "%prefix%&cAll levels of an arena must be in the same world."
+  corner-a: "%prefix%&eCorner A &7at &f%x%, %z%&7. Now left click the opposite corner."
+  corner-a-first: "%prefix%&cLeft click the first corner first."
+  corner-b: "%prefix%&eCorner B &7at &f%x%, %z%&7: hearing zone of level %level% is &f%width%x%depth% &7blocks."
+  creature-set: "%prefix%&a%creature% placed for level %level%. It stays still here; in a match it hunts from this spot."
+  push-on: "%prefix%&aPlayers can push each other on level %level%."
+  push-off: "%prefix%&7No pushing on level %level%."
+  level-incomplete: "%prefix%&cLevel %level% is not complete yet."
+  level-closed: "%prefix%&aLevel %level% closed."
+  level-removed: "%prefix%&7Level %level% removed."
+  nothing-to-undo: "%prefix%&cThere are no closed levels to remove."
+  finish-incomplete: "%prefix%&cLevel %level% is half done: complete it, or /arena undo, before finishing."
+  finish-empty: "%prefix%&cAn arena needs at least one complete level."
+  saved: "%prefix%&aArena &f%arena% &asaved with &f%levels% &alevel(s). It can be played now."
+  board:
+    done: "&a✔"
+    missing: "&c✘"
+  tutorial:
+    header: "&8&m          &r &b%arena% &8- &fLevel %level% &8(&7%closed% closed&8) &8&m          "
+    start-is-previous-goal: "&7Level %level% starts at the goal of level %previous%: you don't set its start."
+    spawn: "&e1. &7Stand where the match starts, facing the way to go:"
+    zone: "&e2. &7With the &baxe&7, left click two opposite corners of the creature's hearing zone for this level."
+    creature: "&e3. &7Right click a block with the &ccreature egg&7: it waits there (it stays still in setup)."
+    goal: "&e4. &7Stand on the goal of this level:"
+    complete: "&aLevel %level% is complete."
+    plate: "&7Put a &epressure plate &7(any material) on the goal: stepping on it is the checkpoint."
+    push-state: "&7Pushing on this level: %state%"
+    on: "&aon"
+    off: "&7off"
+    button-spawn: "&a&l[SET START]"
+    button-goal: "&a&l[SET GOAL]"
+    button-next: "&b&l[NEXT LEVEL]"
+    button-finish: "&6&l[FINISH ARENA]"
+    button-push: "&e&l[TOGGLE]"
+    click-hover: "&7Runs &f%command%"
+
+arena:
+  list-header: "%prefix%&7Arenas: &f%count%"
+  list-entry: "&8- &f%arena% &7(%name%&7) &8- &7%levels% levels &8- %state%"
+  playable: "&aplayable"
+  not-playable: "&cnot playable"
+  info-header: "%prefix%&f%name% &7(%arena%) &8- &7%levels% levels"
+  info-level: "&8- &7Level &f%level%&7: creature &f%creature%&7, zone &f%zone%&7, push %push%"
+  no-location: "%prefix%&cThat arena has no location yet."
+  deleted: "%prefix%&7Arena %arena% deleted (kept as arenas/%arena%.deleted)."
+  updated: "%prefix%&aArena %arena% updated."
+  icon-hold: "%prefix%&cHold the item you want as icon."
+  enabled: "%prefix%&aArena %arena% enabled."
+  disabled: "%prefix%&7Arena %arena% disabled: no new matches on it."
+
+admin:
+  reloaded: "%prefix%&aAll files reloaded."
+  lobby-set: "%prefix%&aLobby set here."
+  waiting-set: "%prefix%&aWaiting room set here."
+  build-on: "%prefix%&aBuild mode on: lobby rules ignored for you."
+  build-off: "%prefix%&7Build mode off."
+  matches-header: "%prefix%&7Matches: &f%count%"
+  display-entry: "&8- &7%type% &f%id% &8@ &7%location%"
+  display-placed: "%prefix%&a%type% %id% placed here."
+  display-removed: "%prefix%&7%type% %id% removed."
+  display-unknown: "%prefix%&cThere is no %type% called %id% (see /ds %type% list)."
+  npc-citizens: "%prefix%&eThis server has no Mannequin entity (needs Minecraft 1.21.9+): the NPC is a Citizens NPC."
+  npc-no-backend: "%prefix%&cNPCs can not be shown here: they need Minecraft 1.21.9+ or the Citizens plugin. The spot was saved anyway."
+  ended: "%prefix%&7%match% ended."
+
+help:
+  game:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- matches"
+    - "&f/game create &7- create a match (menu)"
+    - "&f/game list &7- matches waiting for players"
+    - "&f/game join <owner> &7- join a match"
+    - "&f/game random &7- join any public match"
+    - "&f/game leave &7- leave your match"
+    - "&f/game start &7- start now (owner)"
+    - "&f/game cancel &7- cancel your match (owner)"
+    - "&f/game accept|deny <player> &7- answer a request"
+    - "&f/profile &7- your stats   &f/cosmetics"
+    - "&8&m                                        "
+  arena:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- arena setup"
+    - "&f/arena create <id> &7- new arena (setup mode)"
+    - "&f/arena edit <id> &7- add levels to an arena"
+    - "&f/arena setspawn &7- start of level 1 (where you stand)"
+    - "&f/arena setgoal &7- goal of the open level"
+    - "&f/arena nextlevel &7- close the level, start the next"
+    - "&f/arena undo &7- remove the last closed level"
+    - "&f/arena push [on|off] &7- pushing on this level"
+    - "&f/arena finish &7- save the arena"
+    - "&f/arena cancel &7- leave without saving"
+    - "&f/arena list | info | tp | delete | name | description | icon | toggle"
+    - "&8&m                                        "
+  admin:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- admin"
+    - "&f/ds setlobby &7- lobby spawn here"
+    - "&f/ds setwaiting &7- waiting room here"
+    - "&f/ds build &7- ignore the lobby rules (toggle)"
+    - "&f/ds matches &7- running matches"
+    - "&f/ds end <player> &7- end that player's match"
+    - "&f/ds creatures &7- creatures per match and level"
+    - "&f/ds hologram place|remove|list <id> &7- holograms and tops"
+    - "&f/ds npc place|remove|list <id> &7- shop and cosmetics NPCs"
+    - "&f/ds coins give|take|set|see <player> [amount]"
+    - "&f/ds reload &7- reload every file"
+    - "&8&m                                        "

@@ -1,0 +1,173 @@
+# ===================================================================
+#  Hotbar items
+#
+#  Every item accepts:
+#    slot: 0-8 hotbar, 9-35 inventory, 40 = off hand
+#    material, amount, name, lore, glow, custom-model-data, item-model ("namespace:key"), color (leather)
+#    player-head: true  -> the head of the player holding it
+#    actions: what a right click does, in order:
+#      "[player] command"   the player runs it (without /)
+#      "[console] command"  the console runs it (%player% = player name)
+#      "[bungee] server"    sends the player to a BungeeCord/Velocity server ("[bungee]" alone = bungee.lobby-server)
+#      "[message] text"     sends a message
+#      "[sound] SOUND:volume:pitch"
+#      "[close]"            closes the open inventory
+#  Placeholders work in names, lore and actions (%player%, %stat_wins%...).
+#  Players can never drop, move or pick up these items.
+#  Remove an item block to remove the item: it will not come back on updates.
+# ===================================================================
+file-version: 1
+
+lobby:
+  # Give the lobby items on join and when coming back from a match
+  enabled: true
+  # Empty the inventory before giving them
+  clear-inventory: true
+  # Hotbar slot selected after giving them
+  held-slot: 0
+  items:
+    create:
+      slot: 0
+      material: NETHER_STAR
+      name: "&b&lCreate a match &7(Right click)"
+      lore:
+        - "&7Pick a map, the players, the difficulty"
+        - "&7and whether anybody can join."
+      glow: true
+      actions:
+        - "[player] game create"
+    list:
+      slot: 2
+      material: COMPASS
+      name: "&e&lMatches &7(Right click)"
+      lore:
+        - "&7Join a match that is waiting for players."
+      actions:
+        - "[player] game list"
+    profile:
+      slot: 4
+      material: PLAYER_HEAD
+      player-head: true
+      name: "&a&lProfile &7(Right click)"
+      lore:
+        - "&7Wins: &f%stat_wins%"
+        - "&7Games: &f%stat_games_played%"
+      actions:
+        - "[player] profile"
+    cosmetics:
+      slot: 6
+      material: CHEST
+      name: "&d&lCosmetics &7(Right click)"
+      lore:
+        - "&7Trails, projectile trails and glow colours."
+      actions:
+        - "[player] cosmetics"
+    leave:
+      slot: 8
+      material: RED_BED
+      name: "&c&lLeave &7(Right click)"
+      lore:
+        - "&7Back to the main lobby server."
+      actions:
+        - "[bungee]"
+
+# While waiting for the match to start (the lobby items are taken away)
+waiting:
+  enabled: true
+  items:
+    start:
+      slot: 0
+      # only the owner gets it
+      owner-only: true
+      material: LIME_DYE
+      name: "&a&lStart now &7(Right click)"
+      lore:
+        - "&7Start without waiting for a full match."
+      actions:
+        - "[player] game start"
+    cancel:
+      slot: 1
+      owner-only: true
+      material: BARRIER
+      name: "&c&lCancel the match &7(Right click)"
+      lore:
+        - "&7Everybody goes back to the lobby."
+      actions:
+        - "[player] game cancel"
+    leave:
+      slot: 8
+      material: RED_BED
+      name: "&c&lLeave the match &7(Right click)"
+      actions:
+        - "[player] game leave"
+
+# What every player gets on the arena. They are kept from level to level.
+game:
+  projectile:
+    slot: 0
+    material: SNOWBALL
+    amount: 5
+    name: "&f&lSnowball &7(Throw it to make noise somewhere else)"
+  feather:
+    slot: 1
+    material: FEATHER
+    amount: 1
+    name: "&e&lFeather &7(Right click: a jump where you look, once)"
+  totem:
+    # 40 = off hand (it only saves you while held in a hand)
+    slot: 40
+    material: TOTEM_OF_UNDYING
+    amount: 3
+    name: "&6&lTotem &7(Hold it: the creature sends you back instead of killing you)"
+
+# Eliminated or finished players watching the match
+spectator:
+  enabled: true
+  items:
+    teleporter:
+      slot: 0
+      material: COMPASS
+      name: "&b&lNext player &7(Right click)"
+      lore:
+        - "&7Teleports you to the players still running, one after another."
+      actions:
+        - "[player] game spectate next"
+    next-match:
+      slot: 4
+      material: PAPER
+      name: "&e&lAnother match &7(Right click)"
+      lore:
+        - "&7Joins another match that is waiting for players."
+        - "&7If there is none, back to the lobby."
+      actions:
+        - "[player] game random"
+    lobby:
+      slot: 8
+      material: RED_BED
+      name: "&c&lBack to the lobby &7(Right click)"
+      actions:
+        - "[player] game leave"
+
+# Given in arena setup mode (the creature eggs are added by themselves, one per creature)
+setup:
+  wand:
+    slot: 0
+    material: IRON_AXE
+    name: "&b&lZone wand"
+    lore:
+      - "&7Left click a block: corner A, then corner B"
+      - "&7of this level's creature hearing zone."
+  plates:
+    slot: 2
+    material: STONE_PRESSURE_PLATE
+    amount: 16
+    name: "&e&lCheckpoint plate"
+    lore:
+      - "&7Put one on every goal. Any pressure plate works."
+  creature-egg:
+    # first egg slot; one egg per registered creature from here on
+    slot: 4
+    name: "&c&lCreature: &f%creature%"
+    lore:
+      - "&7Right click a block to place this level's creature."
+      - "&7It stays still: it only shows where it waits."

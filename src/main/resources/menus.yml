@@ -1,0 +1,65 @@
+# ===================================================================
+#  Menu layouts: rows, slots and materials. The texts (titles, names, lore) are in
+#  lang/<language>.yml under "menus" so every language has its own.
+#  Items in menus can never be taken, moved or dropped.
+# ===================================================================
+file-version: 1
+
+# Fills the empty slots of every menu ("AIR" = nothing)
+filler: BLACK_STAINED_GLASS_PANE
+
+create:
+  rows: 3
+  slots:
+    map: 10
+    players: 11
+    difficulty: 12
+    privacy: 14
+    winners: 15
+    confirm: 16
+    close: 22
+  materials:
+    players: PLAYER_HEAD
+    public: LIME_DYE
+    private: GRAY_DYE
+    winners-many: GOLD_BLOCK
+    winners-one: GOLD_INGOT
+    confirm: LIME_CONCRETE
+    close: BARRIER
+
+maps:
+  rows: 4
+  # back button slot
+  back: 31
+
+list:
+  rows: 6
+  previous: 45
+  refresh: 49
+  next: 53
+  create: 47
+  random: 51
+  materials:
+    previous: ARROW
+    next: ARROW
+    refresh: SUNFLOWER
+    create: NETHER_STAR
+    random: ENDER_PEARL
+    empty: STRUCTURE_VOID
+
+profile:
+  rows: 4
+  close: 31
+
+cosmetics:
+  rows: 5
+  categories:
+    trails: 11
+    projectiles: 13
+    glows: 15
+  close: 40
+  materials:
+    trails: BLAZE_POWDER
+    projectiles: SNOWBALL
+    glows: GLOWSTONE_DUST
+    none: BARRIER

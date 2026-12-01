@@ -1,0 +1,73 @@
+name: DontSplash
+version: '${project.version}'
+main: io.github.obedsource.dontsplash.DontSplash
+# Paper, Purpur and Folia from 1.21.4 (floor set by NukyCore) up to 26.x
+api-version: '1.21.4'
+folia-supported: true
+author: Obed-Source
+description: "Water parkour horror minigame. Cross every level without a splash while a blind creature hunts the noise."
+depend: [NukyCore]
+softdepend: [PlaceholderAPI, Vault, Citizens]
+commands:
+  game:
+    description: "Create, list, join and leave matches."
+    usage: /game <create|list|join|random|leave|start|cancel|accept|deny|info>
+    aliases: [match, partida]
+    permission: dontsplash.play
+  arena:
+    description: "Build and manage arenas (setup mode)."
+    usage: /arena <create|edit|setspawn|setgoal|nextlevel|undo|push|finish|cancel|list|info|tp|delete>
+    permission: dontsplash.setup
+  dontsplash:
+    description: "DontSplash administration."
+    usage: /dontsplash <reload|setlobby|setwaiting|build|matches|end|creatures>
+    aliases: [ds]
+    permission: dontsplash.admin
+  lobby:
+    description: "Leave the current match and go back to the lobby."
+    aliases: [leave, salir]
+    permission: dontsplash.play
+  profile:
+    description: "Your DontSplash statistics."
+    aliases: [stats, perfil]
+    permission: dontsplash.play
+  cosmetics:
+    description: "Your cosmetics (/cosmetics shop: buy more)."
+    aliases: [cosmeticos]
+    permission: dontsplash.play
+  shop:
+    description: "One-match extras for your next match."
+    aliases: [tienda]
+    permission: dontsplash.play
+  coins:
+    description: "Your DontSplash coins."
+    aliases: [monedas, balance]
+    permission: dontsplash.play
+permissions:
+  dontsplash.play:
+    description: "Play: /game, /lobby, /profile, /cosmetics."
+    default: true
+  dontsplash.setup:
+    description: "Build arenas with /arena."
+    default: op
+  dontsplash.admin:
+    description: "/dontsplash, cancel any match, run /game checkpoint by hand."
+    default: op
+    children:
+      dontsplash.setup: true
+      dontsplash.bypass: true
+  dontsplash.fly:
+    description: "Fly in the lobby and the waiting room (double jump). Never inside a match."
+    default: op
+  dontsplash.bypass:
+    description: "Ignore the lobby rules after /dontsplash build."
+    default: op
+  dontsplash.chat.color:
+    description: "Colour codes in chat."
+    default: op
+  dontsplash.group.owner:
+    default: false
+  dontsplash.group.admin:
+    default: false
+  dontsplash.group.vip:
+    default: false

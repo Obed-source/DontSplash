@@ -1,0 +1,518 @@
+# ===================================================================
+#  DontSplash - Español
+#  Sirven los colores clásicos (&a, &#ff8800) y MiniMessage (<gradient:#00c6ff:#0072ff>texto</gradient>).
+#  Un texto vacío ("") desactiva ese mensaje.
+#  %prefix% se reemplaza por el prefijo de abajo en todos los mensajes.
+# ===================================================================
+file-version: 1
+
+prefix: "&8[&bDontSplash&8]&r "
+
+general:
+  players-only: "%prefix%&cSolo un jugador puede hacer eso."
+  no-permission: "%prefix%&cNo puedes hacer eso."
+  usage: "%prefix%&7Uso: &f%usage%"
+  unknown-player: "%prefix%&c%player% nunca ha jugado aquí."
+
+state:
+  lobby: "Lobby"
+  waiting: "Esperando"
+  playing: "Jugando"
+  spectating: "Espectador"
+  setup: "Setup"
+
+difficulty:
+  easy: "&aFácil"
+  normal: "&eNormal"
+  hard: "&cDifícil"
+
+match-state:
+  waiting: "&aEsperando &7(%current%/%max%)"
+  starting: "&eEmpieza en %seconds%s"
+  playing: "&6En juego"
+  ending: "&7Terminada"
+
+stats:
+  games_played: "Partidas jugadas"
+  wins: "Victorias"
+  losses: "Derrotas"
+  eliminations: "Atrapado por la criatura"
+  totems_used: "Tótems usados"
+  levels_completed: "Niveles superados"
+  matches_created: "Partidas creadas"
+  time_played: "Tiempo jugado"
+  best_time: "Mejor tiempo"
+  last_time: "Último tiempo"
+  win_streak: "Racha de victorias"
+  best_win_streak: "Mejor racha"
+
+top:
+  empty-name: "---"
+  empty-value: "0"
+
+titles:
+  lobby-join:
+    title: "&b&lDONT SPLASH"
+    subtitle: "&7Bienvenido, &f%player%"
+  match-create:
+    title: "&a&lPartida creada"
+    subtitle: "&7%map% &8- &7esperando jugadores"
+  match-join:
+    title: "&b&l%match%"
+    subtitle: "&7%map% &8- &7esperando jugadores"
+  arena-enter:
+    title: "&3&lNO SALPIQUES"
+    subtitle: "&7Lo oye todo. &f%levels% &7niveles."
+  checkpoint:
+    title: "&a&lCheckpoint"
+    subtitle: "&7Nivel &f%level%&7/&f%levels%"
+  totem:
+    title: "&6&lUn tótem te salvó"
+    subtitle: "&7Te quedan %totems% - vuelves al checkpoint"
+  lose:
+    title: "&c&lATRAPADO"
+    subtitle: "&7Quedaste fuera de la partida"
+  win:
+    title: "&6&l¡LO LOGRASTE!"
+    subtitle: "&7Tiempo: &f%time%"
+  countdown:
+    title: "&e&l%seconds%"
+    subtitle: "&7Prepárate..."
+
+match:
+  name: "Partida de %owner%"
+  public: "&aPública"
+  private: "&7Privada"
+  created: "%prefix%&aCreaste &f%match% &8(&7%map%, %max% jugadores, %difficulty%&8, %privacy%&8)"
+  player-joined: "%prefix%&f%player% &7entró a la partida &8(&a%current%&7/&a%max%&8)"
+  player-left: "%prefix%&f%player% &7salió de la partida &8(&a%current%&7/&a%max%&8)"
+  player-left-game: "%prefix%&f%player% &7abandonó la partida."
+  owner-left: "%prefix%&cEl creador se fue: la partida se canceló."
+  countdown: "%prefix%&7Empieza en &e%seconds%&7..."
+  countdown-stopped: "%prefix%&cAlguien salió: se vuelven a esperar jugadores."
+  force-started: "%prefix%&f%player% &ainició la partida."
+  force-start-off: "%prefix%&cLas partidas solo empiezan cuando están llenas."
+  started: "%prefix%&7¡Empezó en &f%map%&7! &8(&f%levels% &7niveles, &f%minutes% &7minutos). &bNo salpiques."
+  arena-broken: "%prefix%&cEsta arena no se puede jugar ahora. La partida se canceló."
+  level-reached: "%prefix%&aNivel &f%level%&a/&f%levels%&a. Otra criatura está escuchando."
+  player-level: "%prefix%&f%player% &7llegó al nivel &f%level%&7/&f%levels%&7."
+  player-finished: "%prefix%&6¡%player% &ecruzó la última meta en &f%time%&e!"
+  player-eliminated: "%prefix%&c%player% &7fue atrapado en el nivel &f%level%&7."
+  hazards: "%prefix%&cPeligros del nivel %level%: %hazards%"
+  totem-used: "%prefix%&6Un tótem te salvó. &7Tótems restantes: &f%totems%"
+  time-warning: "%prefix%&e¡Queda(n) %minutes% minuto(s)!"
+  time-up: "%prefix%&c¡Se acabó el tiempo!"
+  end-winners: "%prefix%&6Ganadores: &f%winners%"
+  end-no-winner: "%prefix%&7Esta vez nadie lo logró."
+  cancelled: "%prefix%&cLa partida se canceló."
+  cancelled-by: "%prefix%&c%player% canceló la partida."
+  not-in-match: "%prefix%&cNo estás en una partida."
+  not-owner: "%prefix%&cNo eres dueño de una partida en espera."
+  no-other-match: "%prefix%&7No hay otra partida esperando. Vuelves al lobby."
+  info:
+    - "&8&m                              "
+    - "&b&l%match%"
+    - "&7Mapa: &f%map%"
+    - "&7Jugadores: &f%players%&7/&f%max%"
+    - "&7Dificultad: %difficulty%"
+    - "&7Acceso: %privacy%"
+    - "&7Tiempo: &f%time%"
+    - "&8&m                              "
+  request:
+    received: "%prefix%&f%player% &7quiere unirse a tu partida."
+    accept-button: "&a&l[ACEPTAR]"
+    deny-button: "&c&l[RECHAZAR]"
+    accept-hover: "&aDejar entrar a %player%"
+    deny-hover: "&cRechazar a %player%"
+    accepted-owner: "%prefix%&aDejaste entrar a %player%."
+    denied-owner: "%prefix%&7Rechazaste a %player%."
+    denied: "%prefix%&cEl creador de %match% rechazó tu solicitud."
+    expired: "%prefix%&7Tu solicitud a %match% caducó."
+    none: "%prefix%&cEse jugador no tiene una solicitud pendiente."
+  join-result:
+    joined: ""
+    requested: "%prefix%&7Solicitud enviada a &f%owner%&7. Espera su respuesta."
+    already_requested: "%prefix%&7Ya pediste unirte a esa partida."
+    full: "%prefix%&cEsa partida está llena."
+    started: "%prefix%&cEsa partida ya empezó."
+    already_in_match: "%prefix%&cYa estás en una partida."
+    no_match: "%prefix%&cAhora mismo no hay partidas esperando jugadores."
+    not_in_lobby: "%prefix%&cSolo puedes unirte desde el lobby."
+    cancelled: "%prefix%&cNo puedes unirte a esa partida."
+  create-result:
+    created: ""
+    already_owner: "%prefix%&cYa tienes una partida. Cancélala primero (/game cancel)."
+    already_in_match: "%prefix%&cSal de tu partida primero."
+    not_in_lobby: "%prefix%&cSolo puedes crear partidas desde el lobby."
+    no_arena: "%prefix%&cEse mapa no está disponible."
+    invalid_settings: "%prefix%&cEsa configuración no es válida."
+    no_waiting_room: "%prefix%&cLa sala de espera no está configurada. Avisa a un admin (/dontsplash setwaiting)."
+    cancelled: "%prefix%&cAhora no puedes crear una partida."
+
+hazards:
+  none: "&7ninguno"
+  separator: "&7, "
+  fog: "&7Niebla"
+  darkness: "&8Oscuridad"
+  heavy-water: "&9Agua pesada"
+  blackout: "&0&lApagón"
+
+spectator:
+  watching: "&7Mirando a &f%target% &8- &7agáchate para salir"
+  teleported: "&7Teletransportado a &f%target% &8(%position%/%total%)"
+  nobody: "%prefix%&7Ya no queda nadie corriendo."
+  not-spectating: "%prefix%&cNo eres espectador."
+  creature: "la criatura"
+
+cosmetics:
+  disabled: "%prefix%&cLos cosméticos están desactivados."
+  bought: "%prefix%&aCompraste %cosmetic% &7por &6%price%&7. Es tuyo para siempre y ya lo llevas puesto."
+  result:
+    not_for_sale: "%prefix%&cEse cosmético no se puede comprar."
+    no_money: "%prefix%&cNecesitas &6%price%&c."
+    no_economy: "%prefix%&cNo hay economía con la que pagar."
+
+economy:
+  name-singular: "moneda"
+  name-plural: "monedas"
+  format-singular: "%amount% moneda"
+  format-plural: "%amount% monedas"
+  balance: "%prefix%&7Tus monedas: &6%balance%"
+  balance-other: "%prefix%&7%player% tiene &6%balance%"
+  bad-amount: "%prefix%&cLa cantidad debe ser un número positivo."
+  changed: "%prefix%&a%player% ahora tiene &6%balance%"
+  change-failed: "%prefix%&cNo se pudo cambiar el saldo de %player% (¿no le alcanza?). Tiene &6%balance%"
+
+shop:
+  names:
+    snowballs: "&f+3 Bolas de nieve"
+    feather: "&e+1 Pluma"
+    totem: "&6+1 Tótem"
+    spyglass: "&bCatalejo"
+  bought: "%prefix%&aCompraste %item% &7por &6%price% &8(%bought%/%max%). &7Lo recibes al empezar tu próxima partida."
+  result:
+    no_money: "%prefix%&cNecesitas &6%price%&c."
+    limit: "%prefix%&cYa compraste el máximo permitido para una partida (%max%)."
+    wrong_state: "%prefix%&cLa tienda solo abre en el lobby y en la sala de espera."
+    no_economy: "%prefix%&cNo hay economía con la que pagar."
+    unknown: "%prefix%&cEse artículo ya no se vende."
+    no_permission: "%prefix%&cNo puedes comprar eso."
+
+menus:
+  close:
+    name: "&c&lCerrar"
+  back:
+    name: "&7&lVolver"
+  create:
+    title: "&8Crear partida"
+    map:
+      name: "&b&lMapa: &f%map%"
+      lore:
+        - "&7%description%"
+        - "&7Niveles: &f%levels%"
+        - ""
+        - "&eClick para elegir otro mapa"
+    no-map:
+      name: "&c&lNo hay mapas"
+      lore:
+        - "&7Un admin tiene que crear uno primero."
+    players:
+      name: "&a&lJugadores: &f%players%"
+      lore:
+        - "&7Cuántos jugadores entran en la partida."
+        - ""
+        - "&7Click izquierdo: &a+1  &7Click derecho: &c-1"
+        - "&7Shift: &fde 5 en 5"
+        - "&8De 1 a %limit%"
+    difficulty:
+      name: "&e&lDificultad: %difficulty%"
+      lore:
+        - "&7La criatura acelera nivel a nivel."
+        - "&7Más difícil = más rápida y más oído."
+        - ""
+        - "%list%"
+        - ""
+        - "&eClick para cambiar"
+    public:
+      name: "&a&lPública"
+      lore:
+        - "&7Cualquiera puede entrar."
+        - ""
+        - "&eClick: hacerla privada"
+    private:
+      name: "&7&lPrivada"
+      lore:
+        - "&7Aceptas o rechazas a cada jugador"
+        - "&7con un mensaje clickeable."
+        - ""
+        - "&eClick: hacerla pública"
+    winners-many:
+      name: "&6&lGanan todos los que terminen"
+      lore:
+        - "&7La partida sigue hasta que todos"
+        - "&7terminen o sean atrapados."
+        - ""
+        - "&eClick: solo gana el primero"
+    winners-one:
+      name: "&6&lSolo gana el primero"
+      lore:
+        - "&7El primero en cruzar la última meta"
+        - "&7gana y la partida termina."
+        - ""
+        - "&eClick: ganan todos los que terminen"
+    confirm:
+      name: "&a&lCrear la partida"
+      lore:
+        - "&7Mapa: &f%map%"
+        - "&7Jugadores: &f%players%"
+        - "&7Dificultad: %difficulty%"
+        - "&7Acceso: %privacy%"
+  maps:
+    title: "&8Elige un mapa"
+    entry:
+      name: "&b&l%map%"
+      lore:
+        - "&7%description%"
+        - "&7Niveles: &f%levels%"
+        - ""
+        - "&eClick para elegirlo"
+  list:
+    title: "&8Partidas &7(%page%/%pages%)"
+    entry:
+      name: "&b&l%match%"
+      lore:
+        - "&7Jugadores: &f%players%&7/&f%max%"
+        - "&7Mapa: &f%map% &8(%levels% niveles)"
+        - "&7Dificultad: %difficulty%"
+        - "&7Acceso: %privacy%"
+        - "&7%description%"
+        - ""
+        - "%state%"
+        - "%action%"
+    action:
+      join: "&eClick para entrar"
+      request: "&eClick para solicitar unirte"
+      full: "&cLlena"
+      started: "&cYa está jugando"
+      yours: "&aEstás en esta partida"
+    empty:
+      name: "&7No hay partidas ahora"
+      lore:
+        - "&7Crea una y los demás se unirán."
+    previous:
+      name: "&7« Página anterior"
+    next:
+      name: "&7Página siguiente »"
+    refresh:
+      name: "&eActualizar"
+    create:
+      name: "&b&lCrear partida"
+      lore:
+        - "&7Tu partida, tus reglas."
+    random:
+      name: "&d&lPartida aleatoria"
+      lore:
+        - "&7Entra a cualquier partida pública en espera."
+  shop:
+    title: "&8Tienda - solo próxima partida"
+    entry:
+      name: "%item%"
+      lore:
+        - "&7Solo para tu próxima partida:"
+        - "&7la uses o no, se pierde al terminar."
+        - ""
+        - "&7Precio: &6%price%"
+        - "&7Comprado: &f%bought%&7/&f%max%"
+        - ""
+        - "%state%"
+    state:
+      buy: "&eClick para comprar"
+      limit: "&cMáximo alcanzado"
+      no-money: "&cNo te alcanzan las monedas"
+    balance:
+      name: "&6&lTus monedas"
+      lore:
+        - "&f%balance%"
+        - "&7Gana y juega partidas para conseguir más."
+  cosmetic-shop:
+    title: "&8Tienda de cosméticos"
+    category-title: "&8Tienda de cosméticos - %category%"
+    category-lore:
+      - "&7Tienes: &f%owned%&7/&f%count%"
+      - ""
+      - "&eClick para ver"
+    entry-lore:
+      - "%style%"
+      - "&7Precio: &6%price%"
+      - ""
+      - "%state%"
+    state:
+      owned: "&aYa es tuyo &7(elígelo en tu ítem de cosméticos)"
+      not-for-sale: "&7Solo con rango"
+      buy: "&eClick para comprar"
+      no-money: "&cNo te alcanzan las monedas"
+    style:
+      trail: "&8Estilo: estela"
+      helix: "&8Estilo: hélice"
+      halo: "&8Estilo: aureola"
+      orbit: "&8Estilo: órbita"
+      cloud: "&8Estilo: nube"
+      ring: "&8Estilo: anillo"
+      spiral: "&8Estilo: espiral"
+  profile:
+    title: "&8Perfil de %player%"
+    head:
+      name: "&b&l%player%"
+      lore:
+        - "&7Victorias: &f%wins%"
+        - "&7Partidas: &f%games%"
+    stat: "&7%stat%: &f%value%"
+  cosmetics:
+    title: "&8Cosméticos"
+    category-title: "&8Cosméticos - %category%"
+    category-lore:
+      - "&7Seleccionado: &f%selected%"
+      - "&7Disponibles: &f%count%"
+      - ""
+      - "&eClick para abrir"
+    none-selected: "ninguno"
+    trails:
+      name: "&c&lEstelas"
+    projectiles:
+      name: "&e&lEstelas de proyectil"
+    glows:
+      name: "&d&lColores de brillo"
+    entry-lore:
+      - ""
+      - "%state%"
+    state:
+      selected: "&aSeleccionado &7(click para quitar)"
+      click: "&eClick para seleccionar"
+      locked: "&cBloqueado"
+    empty:
+      name: "&7Aún no tienes nada aquí"
+      lore:
+        - "&7Compra cosméticos en el NPC de &dCOSMÉTICOS&7."
+    remove:
+      name: "&c&lQuitar"
+
+setup:
+  leave-match-first: "%prefix%&cSal de tu partida primero (/lobby)."
+  bad-name: "%prefix%&cEl id de la arena usa letras, números, - y _ (hasta 32)."
+  in-use: "%prefix%&cAlguien ya está editando esa arena."
+  exists: "%prefix%&cLa arena %arena% ya existe. Usa /arena edit %arena% para agregar niveles."
+  unknown-arena: "%prefix%&cNo existe una arena llamada %arena%."
+  started: "%prefix%&aModo setup de &f%arena%&a. Puedes construir libremente; el tutorial de abajo te dice qué sigue."
+  started-edit: "%prefix%&aEditando &f%arena% &a(%levels% niveles). Los niveles nuevos van después del último; /arena undo quita el último."
+  not-in-setup: "%prefix%&cNo estás creando una arena (/arena create <id>)."
+  cancelled: "%prefix%&7Saliste del setup sin guardar."
+  spawn-set: "%prefix%&aInicio del nivel %level% puesto aquí (posición y dirección)."
+  spawn-automatic: "%prefix%&7El nivel %level% empieza donde termina el nivel %previous%: su inicio ya está puesto."
+  goal-set: "%prefix%&aMeta del nivel %level% puesta aquí. Pon una placa de presión encima."
+  same-world: "%prefix%&cTodos los niveles de una arena deben estar en el mismo mundo."
+  corner-a: "%prefix%&eEsquina A &7en &f%x%, %z%&7. Ahora click izquierdo en la esquina opuesta."
+  corner-a-first: "%prefix%&cPrimero haz click izquierdo en la primera esquina."
+  corner-b: "%prefix%&eEsquina B &7en &f%x%, %z%&7: la zona de escucha del nivel %level% mide &f%width%x%depth% &7bloques."
+  creature-set: "%prefix%&a%creature% colocado para el nivel %level%. Aquí se queda quieto; en partida caza desde este punto."
+  push-on: "%prefix%&aLos jugadores pueden empujarse en el nivel %level%."
+  push-off: "%prefix%&7Sin empujones en el nivel %level%."
+  level-incomplete: "%prefix%&cEl nivel %level% aún no está completo."
+  level-closed: "%prefix%&aNivel %level% cerrado."
+  level-removed: "%prefix%&7Nivel %level% eliminado."
+  nothing-to-undo: "%prefix%&cNo hay niveles cerrados para quitar."
+  finish-incomplete: "%prefix%&cEl nivel %level% está a medias: complétalo, o usa /arena undo, antes de terminar."
+  finish-empty: "%prefix%&cUna arena necesita al menos un nivel completo."
+  saved: "%prefix%&aArena &f%arena% &aguardada con &f%levels% &anivel(es). Ya se puede jugar."
+  board:
+    done: "&a✔"
+    missing: "&c✘"
+  tutorial:
+    header: "&8&m          &r &b%arena% &8- &fNivel %level% &8(&7%closed% cerrados&8) &8&m          "
+    start-is-previous-goal: "&7El nivel %level% empieza en la meta del nivel %previous%: no pones su inicio."
+    spawn: "&e1. &7Párate donde empieza la partida, mirando hacia donde se avanza:"
+    zone: "&e2. &7Con el &bhacha&7, click izquierdo en dos esquinas opuestas de la zona donde la criatura escucha en este nivel."
+    creature: "&e3. &7Click derecho en un bloque con el &chuevo de criatura&7: ahí espera (en setup se queda quieta)."
+    goal: "&e4. &7Párate en la meta de este nivel:"
+    complete: "&aEl nivel %level% está completo."
+    plate: "&7Pon una &eplaca de presión &7(de cualquier material) en la meta: pisarla es el checkpoint."
+    push-state: "&7Empujones en este nivel: %state%"
+    on: "&así"
+    off: "&7no"
+    button-spawn: "&a&l[PONER INICIO]"
+    button-goal: "&a&l[PONER META]"
+    button-next: "&b&l[SIGUIENTE NIVEL]"
+    button-finish: "&6&l[TERMINAR ARENA]"
+    button-push: "&e&l[CAMBIAR]"
+    click-hover: "&7Ejecuta &f%command%"
+
+arena:
+  list-header: "%prefix%&7Arenas: &f%count%"
+  list-entry: "&8- &f%arena% &7(%name%&7) &8- &7%levels% niveles &8- %state%"
+  playable: "&ajugable"
+  not-playable: "&cno jugable"
+  info-header: "%prefix%&f%name% &7(%arena%) &8- &7%levels% niveles"
+  info-level: "&8- &7Nivel &f%level%&7: criatura &f%creature%&7, zona &f%zone%&7, empujones %push%"
+  no-location: "%prefix%&cEsa arena aún no tiene ubicación."
+  deleted: "%prefix%&7Arena %arena% eliminada (guardada como arenas/%arena%.deleted)."
+  updated: "%prefix%&aArena %arena% actualizada."
+  icon-hold: "%prefix%&cSostén el ítem que quieres como icono."
+  enabled: "%prefix%&aArena %arena% activada."
+  disabled: "%prefix%&7Arena %arena% desactivada: no se crean partidas nuevas en ella."
+
+admin:
+  reloaded: "%prefix%&aTodos los archivos recargados."
+  lobby-set: "%prefix%&aLobby puesto aquí."
+  waiting-set: "%prefix%&aSala de espera puesta aquí."
+  build-on: "%prefix%&aModo construcción activado: las reglas del lobby no te afectan."
+  build-off: "%prefix%&7Modo construcción desactivado."
+  matches-header: "%prefix%&7Partidas: &f%count%"
+  display-entry: "&8- &7%type% &f%id% &8@ &7%location%"
+  display-placed: "%prefix%&a%type% %id% colocado aquí."
+  display-removed: "%prefix%&7%type% %id% quitado."
+  display-unknown: "%prefix%&cNo existe un %type% llamado %id% (mira /ds %type% list)."
+  npc-citizens: "%prefix%&eEste servidor no tiene la entidad Mannequin (requiere Minecraft 1.21.9+): el NPC es de Citizens."
+  npc-no-backend: "%prefix%&cLos NPCs no se pueden mostrar aquí: requieren Minecraft 1.21.9+ o el plugin Citizens. La posición se guardó igual."
+  ended: "%prefix%&7%match% terminada."
+
+help:
+  game:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- partidas"
+    - "&f/game create &7- crear una partida (menú)"
+    - "&f/game list &7- partidas esperando jugadores"
+    - "&f/game join <creador> &7- unirse a una partida"
+    - "&f/game random &7- entrar a cualquier partida pública"
+    - "&f/game leave &7- salir de tu partida"
+    - "&f/game start &7- empezar ya (creador)"
+    - "&f/game cancel &7- cancelar tu partida (creador)"
+    - "&f/game accept|deny <jugador> &7- responder una solicitud"
+    - "&f/profile &7- tus estadísticas   &f/cosmetics"
+    - "&8&m                                        "
+  arena:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- setup de arenas"
+    - "&f/arena create <id> &7- nueva arena (modo setup)"
+    - "&f/arena edit <id> &7- agregar niveles a una arena"
+    - "&f/arena setspawn &7- inicio del nivel 1 (donde estás)"
+    - "&f/arena setgoal &7- meta del nivel abierto"
+    - "&f/arena nextlevel &7- cerrar el nivel y empezar el siguiente"
+    - "&f/arena undo &7- quitar el último nivel cerrado"
+    - "&f/arena push [on|off] &7- empujones en este nivel"
+    - "&f/arena finish &7- guardar la arena"
+    - "&f/arena cancel &7- salir sin guardar"
+    - "&f/arena list | info | tp | delete | name | description | icon | toggle"
+    - "&8&m                                        "
+  admin:
+    - "&8&m                                        "
+    - "&b&lDontSplash &7- admin"
+    - "&f/ds setlobby &7- spawn del lobby aquí"
+    - "&f/ds setwaiting &7- sala de espera aquí"
+    - "&f/ds build &7- ignorar las reglas del lobby (alternar)"
+    - "&f/ds matches &7- partidas en curso"
+    - "&f/ds end <jugador> &7- terminar la partida de ese jugador"
+    - "&f/ds creatures &7- criaturas por partida y nivel"
+    - "&f/ds hologram place|remove|list <id> &7- hologramas y tops"
+    - "&f/ds npc place|remove|list <id> &7- NPCs de tienda y cosméticos"
+    - "&f/ds coins give|take|set|see <jugador> [cantidad]"
+    - "&f/ds reload &7- recargar todos los archivos"
+    - "&8&m                                        "

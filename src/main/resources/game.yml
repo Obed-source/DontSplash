@@ -1,0 +1,155 @@
+# ===================================================================
+#  Gameplay
+# ===================================================================
+file-version: 1
+
+player:
+  # Hearts every player has on the arena. Only the creature can hurt.
+  hearts: 1
+  # Falling under this height on the arena sends you back to your checkpoint
+  void-y: -70
+  # A pressure plate counts as a level's goal if it is this close (blocks) to the goal set in setup
+  goal-radius: 4.0
+  # Seconds a player must wait between two goal plates
+  goal-cooldown-seconds: 2
+
+feather:
+  # Push in the direction you look and upwards
+  forward: 1.35
+  upward: 0.75
+  cooldown-ticks: 10
+
+projectile:
+  # Throw speed of the snowball
+  speed: 1.5
+
+# Pushing other players (no damage, only knockback). Each level has its own switch in setup (/arena push),
+# new levels take the default: levels from this number on allow it (0 = never by default).
+push:
+  default-from-level: 2
+  strength: 0.9
+  upward: 0.35
+  cooldown-ticks: 8
+
+spectator:
+  # Fly speed of eliminated players (0.0 - 1.0)
+  fly-speed: 0.12
+
+# The creature gets faster level after level: on the first level it runs at speed-first times its
+# run speed, on the last one at speed-last, and the levels in between are spread evenly.
+default-difficulty: normal
+difficulties:
+  easy:
+    icon: LIME_DYE
+    speed-first: 0.7
+    speed-last: 1.4
+    # multiplies creature.hearing-range
+    hearing: 0.8
+    # players in the water closer than this to the noise get caught
+    kill-radius: 4.0
+  normal:
+    icon: YELLOW_DYE
+    speed-first: 0.85
+    speed-last: 1.9
+    hearing: 1.0
+    kill-radius: 5.0
+  hard:
+    icon: RED_DYE
+    speed-first: 1.0
+    speed-last: 2.4
+    hearing: 1.25
+    kill-radius: 6.0
+
+# Hazards. The fog is always there; on top, from "from-level" on, EVERY level of a match gets at
+# least one random hazard from the list (several at once too), rolled when the match starts:
+# everybody in the match meets the same ones, nobody chooses them. A list hazard has potion effects
+# ("NAME:amplifier", e.g. darkness:0), no-jump (heavy: cannot jump) and/or particles around the player
+# (only that player sees them). They come and go: dark-seconds on, then light-seconds off, again and
+# again (5 and 5 unless set; dark-seconds: 0 keeps them on). Nausea is never applied.
+# Names shown to players are in lang (hazards.<id>).
+# Add, remove or change hazards freely: they will not come back on updates.
+hazards:
+  enabled: true
+  from-level: 2
+  # there is ALWAYS one hazard; chance (0-1) is the odds of each EXTRA hazard stacking on top,
+  # up to max-combined (so higher chance = more effects piled together, never zero)
+  chance: 0.75
+  # most hazards one level can combine
+  max-combined: 2
+  # Mist puffs around every runner (resource pack texture), only they see them
+  fog:
+    enabled: true
+    from-level: 1
+    # more = thicker
+    puffs-per-second: 24
+    # blocks around the player
+    radius: 12
+    # blocks per tick the puffs drift sideways
+    drift: 0.01
+  # Lingering poison clouds that pop up at random spots of the level zones: active-seconds on,
+  # idle-seconds off, new spots every time. The first warn-seconds they only bubble. Touching a live
+  # one is like being caught (totem back to the checkpoint, otherwise out).
+  toxic-clouds:
+    enabled: true
+    from-level: 1
+    # clouds per level (only levels somebody is on)
+    per-level: 3
+    radius: 2.5
+    active-seconds: 5
+    idle-seconds: 5
+    warn-seconds: 1
+    color: "#7d1f2c"
+    # never closer than this to a level's start or goal (blocks)
+    keep-away-from-checkpoints: 4
+  list:
+    darkness:
+      # higher weight = picked more often
+      weight: 2
+      effects: ["darkness:0"]
+      dark-seconds: 5
+      light-seconds: 5
+    blackout:
+      weight: 2
+      effects: ["blindness:0"]
+      dark-seconds: 5
+      light-seconds: 5
+    heavy-water:
+      # heavy: slow and cannot jump
+      weight: 2
+      effects: ["slowness:1"]
+      no-jump: true
+      dark-seconds: 5
+      light-seconds: 5
+
+# Arena mood from the resource pack.
+ambience:
+  # dark vignette over the screen of everyone inside an arena (players and spectators)
+  gloom: true
+  # Biome painted over every level zone when a match starts. It tints the (retextured) water:
+  # warm_ocean makes the sewer water toxic green. none = leave the map alone
+  water-biome: warm_ocean
+
+# El Cascaron (NukyCore model). One per level and match; only its match sees and hears it.
+creature:
+  # Blocks per tick. A sprinting player moves about 0.28.
+  wander-speed: 0.14
+  run-speed: 2.2
+  acceleration: 0.4
+  knockback-resistance: 0.85
+  # water = moves only through water; ground = any flat ground at its height (water included)
+  terrain: water
+  # Blocks it hears a noise from (times the difficulty's hearing). 0 = every noise of its zone, however far
+  hearing-range: 0
+  # A player moving in water ripples every this many blocks
+  move-noise-distance: 1.5
+  # true = crouching players move through water silently
+  sneaking-is-silent: false
+  # How far its claw reaches from its body to the victim (blocks)
+  attack-range: 6.5
+  # Ticks it sniffs around the noise before wandering again
+  search-ticks: 60
+  # The roar darkens the screen of match players within this radius (0 = off)
+  roar-darkness-radius: 20
+  # Full-screen jumpscare overlay when it catches you. Needs the overlay texture in the resource pack
+  # (tools/build_screamer.py adds it); leave it off until then or players see a missing texture.
+  screamer: false

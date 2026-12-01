@@ -1,0 +1,85 @@
+# ===================================================================
+#  Sidebars. Up to 15 lines each; an empty string is a blank line.
+#  Every DontSplash placeholder works here (see the list in lang or the README):
+#    %server_ip% %online% %lobby_online% %date% %player% %coins% %coins_raw%
+#    %stat_<stat>% (wins, losses, games_played, eliminations, totems_used, levels_completed,
+#      matches_created, time_played, best_time, last_time,
+#      win_streak, best_win_streak) + %stat_<stat>_formatted% for times
+#    %match_name% %match_owner% %match_map% %match_difficulty% %match_players% %match_max%
+#    %match_alive% %match_levels% %match_time% %match_time_left% %match_state%
+#    %player_level% %player_totems% %player_snowballs% %player_hazards%
+#    %top_<stat>_<position>_name% %top_<stat>_<position>_value%
+# ===================================================================
+file-version: 1
+
+enabled: true
+# Ticks between updates
+update-ticks: 10
+
+lobby:
+  title: "&b&lDONT SPLASH"
+  lines:
+    - "&8%date%"
+    - ""
+    - "&fWins: &a%stat_wins%"
+    - "&fGames: &a%stat_games_played%"
+    - "&fWin streak: &a%stat_win_streak%"
+    - "&fBest time: &a%stat_best_time_formatted%"
+    - "&fCoins: &6%coins_raw%"
+    - ""
+    - "&fOnline: &a%lobby_online%"
+    - ""
+    - "&3%server_ip%"
+
+waiting:
+  title: "&b&lDONT SPLASH"
+  lines:
+    - "&8%match_name%"
+    - ""
+    - "&fMap: &a%match_map%"
+    - "&fDifficulty: %match_difficulty%"
+    - "&fPlayers: &a%match_players%&7/&a%match_max%"
+    - ""
+    - "&7%match_state%"
+    - ""
+    - "&3%server_ip%"
+
+playing:
+  title: "&b&lDONT SPLASH"
+  lines:
+    - "&8%match_name%"
+    - ""
+    - "&fTime: &e%match_time%"
+    - "&fMap: &a%match_map%"
+    - "&fLevel: &a%player_level%&7/&a%match_levels%"
+    - "&fPlayers left: &a%match_alive%"
+    - "&fTotems: &6%player_totems%"
+    - "&fHazards: %player_hazards%"
+    - ""
+    - "&3%server_ip%"
+
+spectating:
+  title: "&b&lDONT SPLASH"
+  lines:
+    - "&8%match_name%"
+    - ""
+    - "&fTime: &e%match_time%"
+    - "&fMap: &a%match_map%"
+    - "&fPlayers left: &a%match_alive%"
+    - ""
+    - "&7You are watching"
+    - ""
+    - "&3%server_ip%"
+
+setup:
+  title: "&e&lARENA SETUP"
+  lines:
+    - "&fArena: &a%setup_arena%"
+    - "&fLevel: &a%setup_level%"
+    - ""
+    - "&fZone: %setup_zone%"
+    - "&fStart: %setup_start%"
+    - "&fGoal: %setup_goal%"
+    - "&fCreature: %setup_creature%"
+    - ""
+    - "&7/arena help"

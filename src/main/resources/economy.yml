@@ -1,0 +1,17 @@
+# ===================================================================
+#  Money
+#  Shop purchases, cosmetics and rewards all go through Vault when it is installed, so they work
+#  with any economy plugin. DontSplash also has its own coins:
+#   - internal.enabled: true  -> DontSplash coins are used (and offered to Vault, so other plugins see them)
+#   - internal.enabled: false -> the economy plugin behind Vault is used (your own system)
+#  Without Vault, DontSplash coins are used directly.
+#  Players earn money from rewards.yml (playing, winning, play time, milestones).
+# ===================================================================
+file-version: 1
+
+internal:
+  enabled: true
+  # Offer DontSplash coins to Vault as the server economy (only when no other economy should run)
+  register-in-vault: true
+  # Coins a brand new player starts with
+  starting-balance: 0

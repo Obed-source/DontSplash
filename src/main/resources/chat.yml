@@ -1,0 +1,34 @@
+# ===================================================================
+#  Join / leave messages and chat
+#  Placeholders: %player%, %prefix%, %name_color%, %suffix% (tablist.yml groups), %message%,
+#  %match_name%, %level%, %online%, %lobby_online% and every %stat_...% one.
+#  Legacy colours (&a, &#ff8800) and MiniMessage (<gradient:...>) both work.
+# ===================================================================
+file-version: 1
+
+join:
+  # Off = no join message at all (the vanilla one is always removed)
+  enabled: true
+  # Only players in the lobby see it; players in a match never do
+  format: "&8[&a+&8] %prefix%%name_color%%player%%suffix% &7joined"
+  # Players joining for the first time
+  first-join-format: "&8[&a+&8] &b%player% &7joined for the first time! &8(&f#%unique_joins%&8)"
+
+leave:
+  enabled: true
+  format: "&8[&c-&8] %prefix%%name_color%%player%%suffix% &7left"
+
+chat:
+  # Off = DontSplash does not touch the chat (no format, no separation)
+  enabled: true
+  # Lobby players only read the lobby; players in a match only read their own match
+  separate: true
+  # Players with this permission may use colour codes in chat
+  color-permission: "dontsplash.chat.color"
+  formats:
+    lobby: "%prefix%%name_color%%player%%suffix%&8 » &f%message%"
+    waiting: "&8[&b%match_name%&8] %prefix%%name_color%%player%&8 » &f%message%"
+    playing: "&8[&3Lv.%level%&8] %prefix%%name_color%%player%&8 » &f%message%"
+    # eliminated or finished players: still in the match chat, with a tag
+    spectating: "&8[&7DEATH&8] &7%player%&8 » &7%message%"
+    setup: "&8[&eSETUP&8] %prefix%%name_color%%player%&8 » &f%message%"

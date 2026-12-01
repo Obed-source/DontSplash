@@ -1,0 +1,205 @@
+# ===================================================================
+#  Cosmetics. Players get them by buying them at the COSMETICS NPC (price) or through their
+#  permission (e.g. ranks). The cosmetics item in the lobby hotbar only lists what a player owns.
+#  price: 0 = can not be bought (permission only)
+#  Only players who can see you see your cosmetics (your lobby or your own match).
+#  Particles: any Bukkit particle name. DUST takes a colour ("#rrggbb").
+#  Trail styles (how the particles move):
+#    trail   behind your feet while you walk
+#    helix   two strands spiralling up around you
+#    halo    a ring spinning over your head
+#    orbit   points circling around your waist
+#    cloud   a little cloud over your head
+#    ring    a ring pulsing out from your feet
+#    spiral  one strand climbing around you
+#  Remove or add entries freely: they will not come back on updates.
+# ===================================================================
+file-version: 1
+
+enabled: true
+# Also show them on the arena while playing
+in-game: true
+
+# Particles around you
+trails:
+  hearts:
+    name: "&cHearts"
+    icon: RED_DYE
+    particle: HEART
+    style: trail
+    amount: 1
+    spread: 0.25
+    price: 150
+    permission: "dontsplash.cosmetic.trail.hearts"
+  notes:
+    name: "&aMusic notes"
+    icon: NOTE_BLOCK
+    particle: NOTE
+    style: orbit
+    amount: 1
+    spread: 0
+    price: 250
+    permission: "dontsplash.cosmetic.trail.notes"
+  souls:
+    name: "&bSoul helix"
+    icon: SOUL_LANTERN
+    particle: SOUL_FIRE_FLAME
+    style: helix
+    amount: 1
+    spread: 0
+    price: 400
+    permission: "dontsplash.cosmetic.trail.souls"
+  magic:
+    name: "&dMagic dust"
+    icon: AMETHYST_SHARD
+    particle: DUST
+    color: "#c45cff"
+    style: trail
+    amount: 3
+    spread: 0.25
+    price: 200
+    permission: "dontsplash.cosmetic.trail.magic"
+  angel:
+    name: "&fAngel halo"
+    icon: END_ROD
+    particle: END_ROD
+    style: halo
+    amount: 1
+    spread: 0
+    price: 500
+    permission: "dontsplash.cosmetic.trail.angel"
+  storm:
+    name: "&7Storm cloud"
+    icon: GRAY_WOOL
+    particle: CLOUD
+    style: cloud
+    amount: 2
+    spread: 0.3
+    price: 450
+    permission: "dontsplash.cosmetic.trail.storm"
+  flames:
+    name: "&6Flame spiral"
+    icon: BLAZE_POWDER
+    particle: FLAME
+    style: spiral
+    amount: 1
+    spread: 0
+    price: 350
+    permission: "dontsplash.cosmetic.trail.flames"
+  enchanted:
+    name: "&5Enchanted ring"
+    icon: ENCHANTING_TABLE
+    particle: ENCHANT
+    style: ring
+    amount: 1
+    spread: 0
+    price: 300
+    permission: "dontsplash.cosmetic.trail.enchanted"
+  frost:
+    name: "&bFrost ring"
+    icon: PACKED_ICE
+    particle: SNOWFLAKE
+    style: ring
+    amount: 1
+    spread: 0
+    price: 300
+    permission: "dontsplash.cosmetic.trail.frost"
+  emerald:
+    name: "&aEmerald helix"
+    icon: EMERALD
+    particle: HAPPY_VILLAGER
+    style: helix
+    amount: 1
+    spread: 0
+    price: 400
+    permission: "dontsplash.cosmetic.trail.emerald"
+
+# Particles following your snowballs
+projectiles:
+  sparks:
+    name: "&eSparks"
+    icon: BLAZE_POWDER
+    particle: CRIT
+    amount: 2
+    price: 100
+    permission: "dontsplash.cosmetic.projectile.sparks"
+  stars:
+    name: "&fStars"
+    icon: END_ROD
+    particle: END_ROD
+    amount: 1
+    price: 150
+    permission: "dontsplash.cosmetic.projectile.stars"
+  leaves:
+    name: "&aLeaves"
+    icon: OAK_LEAVES
+    particle: HAPPY_VILLAGER
+    amount: 2
+    price: 100
+    permission: "dontsplash.cosmetic.projectile.leaves"
+  flames:
+    name: "&6Flames"
+    icon: FIRE_CHARGE
+    particle: FLAME
+    amount: 2
+    price: 200
+    permission: "dontsplash.cosmetic.projectile.flames"
+  hearts:
+    name: "&cLove"
+    icon: POPPY
+    particle: HEART
+    amount: 1
+    price: 200
+    permission: "dontsplash.cosmetic.projectile.hearts"
+  souls:
+    name: "&bSouls"
+    icon: SOUL_TORCH
+    particle: SOUL_FIRE_FLAME
+    amount: 2
+    price: 250
+    permission: "dontsplash.cosmetic.projectile.souls"
+
+# Coloured outline (glowing). Colours: any chat colour name (red, gold, aqua, light_purple...)
+glows:
+  red:
+    name: "&cRed glow"
+    icon: RED_STAINED_GLASS
+    color: red
+    price: 300
+    permission: "dontsplash.cosmetic.glow.red"
+  gold:
+    name: "&6Gold glow"
+    icon: ORANGE_STAINED_GLASS
+    color: gold
+    price: 300
+    permission: "dontsplash.cosmetic.glow.gold"
+  aqua:
+    name: "&bAqua glow"
+    icon: LIGHT_BLUE_STAINED_GLASS
+    color: aqua
+    price: 300
+    permission: "dontsplash.cosmetic.glow.aqua"
+  purple:
+    name: "&dPurple glow"
+    icon: MAGENTA_STAINED_GLASS
+    color: light_purple
+    price: 300
+    permission: "dontsplash.cosmetic.glow.purple"
+  green:
+    name: "&aGreen glow"
+    icon: LIME_STAINED_GLASS
+    color: green
+    price: 300
+    permission: "dontsplash.cosmetic.glow.green"
+  white:
+    name: "&fWhite glow"
+    icon: WHITE_STAINED_GLASS
+    color: white
+    price: 250
+    permission: "dontsplash.cosmetic.glow.white"
+  blue:
+    name: "&9Blue glow"
+    icon: BLUE_STAINED_GLASS
+    color: blue
+    price: 300
+    permission: "dontsplash.cosmetic.glow.blue"

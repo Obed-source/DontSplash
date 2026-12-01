@@ -1,0 +1,85 @@
+# ===================================================================
+#  DontSplash - general settings
+#  The rest of the options are split by topic:
+#    lobby.yml        lobby / waiting room locations and lobby rules
+#    items.yml        hotbar items (lobby, waiting room, match, spectator, setup)
+#    game.yml         difficulties, creature, feather, push, totems
+#    effects.yml      titles, sounds, countdown
+#    chat.yml         join / leave messages and chat formats
+#    tablist.yml      tab list header / footer and prefix groups
+#    scoreboards.yml  sidebars for lobby, waiting room and match
+#    cosmetics.yml    trails, projectile trails, glow colours
+#    menus.yml        menu layouts (texts are in lang/<language>.yml)
+#  New options are added automatically on updates; values you changed are never touched.
+#  A file with broken YAML is kept as <name>.broken-<date>.yml and replaced by a fresh one.
+# ===================================================================
+file-version: 1
+
+# Language file from plugins/DontSplash/lang: en, es, or the name of your own copy (lang/fr.yml -> fr)
+language: en
+
+# Shown in scoreboards and messages as %server_ip%
+server-ip: "play.yourserver.net"
+
+# Turn whole features on or off
+features:
+  # Custom join / leave messages (chat.yml). Off = no join/leave messages at all.
+  join-messages: true
+  # Chat formats and chat separated by lobby / match (chat.yml)
+  chat: true
+  # Tab list names, header and footer (tablist.yml)
+  tablist: true
+  # Sidebars (scoreboards.yml). Not available on Folia (no scoreboard API there).
+  scoreboard: true
+  # Hotbar items in the lobby and waiting room (items.yml)
+  join-items: true
+  # Cosmetics menu and effects (cosmetics.yml)
+  cosmetics: true
+
+storage:
+  # Only sqlite for now (plugins/DontSplash/data.db). Every query runs on its own thread, never on the
+  # game threads; changes are kept in memory and written in batches.
+  type: sqlite
+  # Seconds between batch writes of the changed stats (players leaving are written right away)
+  save-every-seconds: 30
+  # How many players the leaderboards keep in memory (%top_<stat>_<position>_name% up to this position)
+  top-size: 100
+  # Seconds between leaderboard refreshes (done in the background)
+  top-refresh-seconds: 60
+
+server:
+  # Lobby, waiting room and arena worlds are never saved (setup mode turns saving on while someone builds)
+  disable-world-saving: true
+  # The server does not write player files (inventory, position...); players are reset on every join
+  disable-player-data-saving: true
+  # Lobby, waiting room and arena worlds: no day/night, no weather, no natural mobs,
+  # no advancement or death messages
+  lock-world-rules: true
+  # Advancements can not be earned (no toast, no message)
+  block-advancements: true
+  # Other worlds that get the same rules
+  extra-worlds: []
+  # No Nether / End: portals do nothing, no portal can be built, nobody can get there.
+  disable-nether: true
+  disable-end: true
+  # Also unload those worlds when the server starts (less memory and CPU). Not available on Folia.
+  unload-disabled-worlds: true
+
+match:
+  # Minutes a match may last on the arena; then it ends for everybody
+  time-limit-minutes: 40
+  # Seconds of countdown once the match is full (or the owner starts it)
+  countdown-seconds: 5
+  # Highest player count the creation menu offers
+  max-players-limit: 16
+  default-max-players: 4
+  # The owner may start before the match is full (/game start or the waiting room item)
+  allow-force-start: true
+  # Seconds a request to join a private match waits for the owner
+  request-timeout-seconds: 60
+  # Seconds the results are shown before everybody goes back to the lobby
+  end-delay-seconds: 6
+
+bungee:
+  # Server used by "[bungee]" item actions without a name (BungeeCord / Velocity)
+  lobby-server: "lobby"

@@ -1,0 +1,129 @@
+# ===================================================================
+#  Holograms. Only players in the lobby, the waiting room or setup see them, never players in a
+#  match, even when the arena is in the same world.
+#
+#  Every player gets their own copy, so:
+#    - placeholders are filled for them (%player_wins%, %coins%...)
+#    - a top shows the best players and, when they are not among them, their own position below
+#    - clicking a top flips its order (best first / best last) only for them
+#
+#  Place one where you stand:   /ds hologram place <id>
+#    the text faces the way you look: stand on the spot looking toward where players read it from
+#  Take it away:                /ds hologram remove <id>
+#
+#  Each hologram:
+#    lines        text lines; "%top%" is replaced by the rows of the top, "%order%" by the order hint
+#    top          stat of the top (wins, best_time, games_played, best_win_streak, time_played,
+#                 levels_completed, losses, eliminations, totems_used, matches_created) or "" for none
+#    size         how many players the top shows
+#    value-color  colour of the values (%value_color% in top-format)
+#    billboard    FIXED (does not turn), VERTICAL (turns around, never tilts), CENTER (always faces you)
+#    actions      optional, run on click like items.yml ("[player] ...", "[console] ...")
+#  Remove or add holograms freely: they will not come back on updates.
+# ===================================================================
+file-version: 2
+
+# Seconds between text refreshes
+update-seconds: 5
+# Players farther than this (blocks) do not get the hologram
+view-range: 48.0
+# Width (blocks) of the invisible box that takes the clicks
+click-width: 3.0
+# Default for holograms without their own billboard
+billboard: FIXED
+
+# How the rows of a top are written
+#   %pos_color% (position-colors for the first places, other-color after) %position% %name%
+#   %value% %value_color%
+top-format:
+  position-colors: ["&e", "&7", "&6"]
+  other-color: "&8"
+  entry: "%pos_color%#%position% &f%name% &8- %value_color%%value%"
+  # your own row, when you are inside the visible top
+  you-entry: "%pos_color%#%position% &b&n%name%&r &8- %value_color%%value% &b◀"
+  # when you are not in the visible top, these go below it
+  separator: "&8· · ·"
+  you-below: "&b#%position% &f%name% &8- %value_color%%value% &b◀"
+  you-unranked: "&7%name%: &8not ranked yet"
+  empty: "&7Nobody yet"
+  order:
+    descending: "&8Click to flip the order"
+    ascending: "&8Click to flip the order &7(reversed)"
+
+holograms:
+  top-wins:
+    location: ""
+    top: wins
+    size: 10
+    value-color: "&6"
+    lines:
+      - "&6&l★ TOP WINS"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  top-best-time:
+    location: ""
+    top: best_time
+    size: 5
+    value-color: "&b"
+    lines:
+      - "&b&l★ FASTEST RUNS"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  top-games:
+    location: ""
+    top: games_played
+    size: 5
+    value-color: "&a"
+    lines:
+      - "&a&l★ MOST GAMES"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  top-streak:
+    location: ""
+    top: best_win_streak
+    size: 5
+    value-color: "&c"
+    lines:
+      - "&c&l★ BEST WIN STREAK"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  top-time:
+    location: ""
+    top: time_played
+    size: 5
+    value-color: "&d"
+    lines:
+      - "&d&l★ MOST TIME PLAYED"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  top-levels:
+    location: ""
+    top: levels_completed
+    size: 5
+    value-color: "&3"
+    lines:
+      - "&3&l★ LEVELS CROSSED"
+      - "&8&m                    "
+      - "%top%"
+      - "&8&m                    "
+      - "%order%"
+  welcome:
+    location: ""
+    top: ""
+    lines:
+      - "&b&lDONT SPLASH"
+      - "&7Cross every level without a sound."
+      - "&7A blind creature hunts every splash."
+      - ""
+      - "&fOnline: &a%online%  &fMatches: &a%matches%"
+      - "&fYour coins: &6%coins%"

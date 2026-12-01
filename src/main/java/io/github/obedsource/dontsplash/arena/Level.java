@@ -1,0 +1,114 @@
+package io.github.obedsource.dontsplash.arena;
+
+import org.bukkit.Location;
+import org.bukkit.World;
+
+/**
+ * One level of an arena: a creature hearing zone (x/z rectangle, any height), where the level
+ * starts, where it ends (the goal, which is also the next level's start) and where its creature
+ * waits. Levels are numbered from 1.
+ */
+public final class Level {
+    private final int number;
+    private double minX, minZ, maxX, maxZ;
+    private boolean hasZone;
+    private Location start;
+    private Location goal;
+    private Location creatureSpawn;
+    private String creatureType = "cascaron";
+    private boolean push;
+
+    public Level(int number) {
+        this.number = number;
+    }
+
+    public int number() {
+        return number;
+    }
+
+    public void zone(double x1, double z1, double x2, double z2) {
+        minX = Math.min(x1, x2);
+        maxX = Math.max(x1, x2) + 1;      // block coordinates: the far block is inside too
+        minZ = Math.min(z1, z2);
+        maxZ = Math.max(z1, z2) + 1;
+        hasZone = true;
+    }
+
+    public boolean hasZone() {
+        return hasZone;
+    }
+
+    public double minX() {
+        return minX;
+    }
+
+    public double minZ() {
+        return minZ;
+    }
+
+    public double maxX() {
+        return maxX;
+    }
+
+    public double maxZ() {
+        return maxZ;
+    }
+
+    public boolean inZone(Location l) {
+        return hasZone && l.getX() >= minX && l.getX() < maxX && l.getZ() >= minZ && l.getZ() < maxZ;
+    }
+
+    public Location start() {
+        return start == null ? null : start.clone();
+    }
+
+    public void start(Location l) {
+        this.start = l == null ? null : l.clone();
+    }
+
+    public Location goal() {
+        return goal == null ? null : goal.clone();
+    }
+
+    public void goal(Location l) {
+        this.goal = l == null ? null : l.clone();
+    }
+
+    public Location creatureSpawn() {
+        return creatureSpawn == null ? null : creatureSpawn.clone();
+    }
+
+    public void creatureSpawn(Location l) {
+        this.creatureSpawn = l == null ? null : l.clone();
+    }
+
+    public String creatureType() {
+        return creatureType;
+    }
+
+    public void creatureType(String id) {
+        this.creatureType = id;
+    }
+
+    public boolean push() {
+        return push;
+    }
+
+    public void push(boolean on) {
+        this.push = on;
+    }
+
+    /** Everything a level needs to be playable. */
+    public boolean complete() {
+        return hasZone && start != null && goal != null && creatureSpawn != null;
+    }
+
+    public World world() {
+        return start != null ? start.getWorld() : goal != null ? goal.getWorld() : null;
+    }
+
+    /** Horizontal center of the zone (for distances and messages). */
+    public Location center(World w) {
+        return new Location(w, (minX + maxX) / 2, start != null ? start.getY() : 64, (minZ + maxZ) / 2);
+    }
+}

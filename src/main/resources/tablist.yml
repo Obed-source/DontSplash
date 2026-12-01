@@ -1,0 +1,48 @@
+# ===================================================================
+#  Tab list
+#  Lobby players only see lobby players; players in a match only see their own match
+#  (eliminated players are hidden from the living ones, in the world and in the tab list).
+# ===================================================================
+file-version: 1
+
+# Off = DontSplash does not change names, header or footer
+enabled: true
+
+# Name of each player in the list. Placeholders allowed.
+name-format: "%prefix%%name_color%%player%%suffix%"
+
+# Text above and below the player list. Plain text only (no placeholders).
+header:
+  - ""
+  - "&b&lDONT SPLASH"
+  - "&7Don't make a sound..."
+  - ""
+footer:
+  - ""
+  - "&3play.yourserver.net"
+  - ""
+
+# Groups give %prefix%, %name_color% and %suffix% (tab list, chat, join messages, scoreboards).
+# The first group from the top whose permission the player has is used; empty permission = everybody.
+# Remove or add groups freely: they will not come back on updates.
+groups:
+  owner:
+    permission: "dontsplash.group.owner"
+    prefix: "&4&lOWNER &r"
+    name-color: "&c"
+    suffix: ""
+  admin:
+    permission: "dontsplash.group.admin"
+    prefix: "&c&lADMIN &r"
+    name-color: "&c"
+    suffix: ""
+  vip:
+    permission: "dontsplash.group.vip"
+    prefix: "&6&lVIP &r"
+    name-color: "&e"
+    suffix: " &6✦"
+  default:
+    permission: ""
+    prefix: ""
+    name-color: "&7"
+    suffix: ""

@@ -1,0 +1,44 @@
+# ===================================================================
+#  Lobby and waiting room
+#  The lobby, the waiting room and the arenas may all be in the same world: DontSplash decides
+#  everything from the player's state (lobby / waiting / playing), never from the world.
+# ===================================================================
+file-version: 1
+
+# Set in game with /dontsplash setlobby and /dontsplash setwaiting (world,x,y,z,yaw,pitch)
+lobby: ""
+# One waiting room for every match: players wait here until their match starts
+waiting-room: ""
+
+# Rules for players in the lobby and in the waiting room
+rules:
+  # No damage of any kind (falls, players, mobs, fire...)
+  no-damage: true
+  # Hunger never goes down
+  no-hunger: true
+  no-block-break: true
+  no-block-place: true
+  # Right clicks on blocks do nothing: beds, chests, anvils, doors, buttons, crafting tables...
+  no-block-interact: true
+  # Pressure plates, tripwires, farmland
+  no-physical-interact: true
+  # Item frames, armour stands, villagers, boats...
+  no-entity-interact: true
+  no-item-drop: true
+  no-item-pickup: true
+  # Hotbar items can not be moved
+  no-inventory-move: true
+  no-swap-hands: true
+  # Falling into the void (or dying in any way) sends you back to the lobby spawn
+  void-rescue: true
+  # Height under which a player in the lobby is sent back (also any void damage)
+  void-y: -70
+  # Gamemode applied in the lobby
+  gamemode: ADVENTURE
+  # Players with dontsplash.bypass (after /dontsplash build) ignore these rules
+  allow-bypass: true
+  # OPs always ignore them: they can break, place, use blocks, drop, pick up and move items.
+  # They still take no damage and never get hungry; the hotbar menu items stay locked.
+  op-bypass: true
+  # Gamemode OPs get in the lobby and waiting room (adventure would not let them break blocks)
+  op-gamemode: SURVIVAL

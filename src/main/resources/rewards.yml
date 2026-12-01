@@ -1,0 +1,51 @@
+# ===================================================================
+#  Rewards
+#  money: DontSplash coins, or your economy plugin through Vault (economy.yml)
+#  commands: same actions as items.yml ("[console] give %player% diamond 1", "[player] ...",
+#            "[message] ...", "[sound] ..."). %player% and every placeholder work.
+#  message: sent to the player (empty = none). %money% = the formatted amount.
+# ===================================================================
+file-version: 1
+
+enabled: true
+
+# Crossing the last goal
+win:
+  money: 50
+  commands: []
+  message: "%prefix%&6+%money% &7for winning!"
+
+# Every match played until its end (or until you were caught); leaving early gets nothing
+play:
+  money: 10
+  commands: []
+  message: "%prefix%&a+%money% &7for playing."
+
+# Time on arenas (running or spectating your match)
+playtime:
+  # every this many minutes of play
+  every-minutes: 30
+  money: 25
+  commands: []
+  message: "%prefix%&b+%money% &7for %minutes% minutes of play."
+
+# Given once, when a total reaches the number. Add or remove numbers freely.
+milestones:
+  wins:
+    10:
+      money: 200
+      commands: []
+      message: "%prefix%&6Milestone: &f10 wins&6! &7+%money%"
+    50:
+      money: 1000
+      commands: []
+      message: "%prefix%&6Milestone: &f50 wins&6! &7+%money%"
+  games:
+    25:
+      money: 150
+      commands: []
+      message: "%prefix%&aMilestone: &f25 matches&a! &7+%money%"
+    100:
+      money: 500
+      commands: []
+      message: "%prefix%&aMilestone: &f100 matches&a! &7+%money%"

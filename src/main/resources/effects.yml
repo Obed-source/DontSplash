@@ -1,0 +1,62 @@
+# ===================================================================
+#  Titles, sounds and the countdown
+#  Title and subtitle texts are in lang/<language>.yml (titles.*); here you switch them on/off
+#  and set their timings (ticks, 20 = 1 second).
+#  Sounds: NAME:volume:pitch, a Bukkit sound name or any sound key ("minecraft:block.bell.use").
+#  "none" disables a sound.
+# ===================================================================
+file-version: 1
+
+titles:
+  # Joining the server (first time in the lobby). Coming back from a match shows no title.
+  lobby-join: { enabled: true, fade-in: 10, stay: 60, fade-out: 20 }
+  # The owner after creating a match
+  match-create: { enabled: true, fade-in: 10, stay: 50, fade-out: 15 }
+  # Joining somebody else's match (the owner never sees this one)
+  match-join: { enabled: true, fade-in: 10, stay: 50, fade-out: 15 }
+  # Arriving on the arena
+  arena-enter: { enabled: true, fade-in: 5, stay: 50, fade-out: 15 }
+  # Reaching a level's goal
+  checkpoint: { enabled: true, fade-in: 5, stay: 30, fade-out: 10 }
+  # Saved by a totem
+  totem: { enabled: true, fade-in: 3, stay: 30, fade-out: 10 }
+  lose: { enabled: true, fade-in: 5, stay: 70, fade-out: 20 }
+  win: { enabled: true, fade-in: 5, stay: 70, fade-out: 20 }
+  # One per countdown second
+  countdown: { enabled: true, fade-in: 0, stay: 22, fade-out: 0 }
+
+sounds:
+  lobby-join: "ENTITY_PLAYER_LEVELUP:0.7:1.4"
+  match-create: "BLOCK_BEACON_ACTIVATE:1.0:1.5"
+  match-join: "ENTITY_ENDERMAN_TELEPORT:0.8:1.2"
+  # Every time the (current/max) message is sent to the match
+  player-count: "BLOCK_NOTE_BLOCK_PLING:1.0:1.4"
+  player-leave: "BLOCK_NOTE_BLOCK_BASS:1.0:0.8"
+  # Each countdown second (the pitch rises as it gets closer)
+  countdown: "BLOCK_NOTE_BLOCK_HAT:1.0:1.0"
+  match-start: "ENTITY_ELDER_GUARDIAN_CURSE:0.6:1.3"
+  back-to-lobby: "ENTITY_ENDERMAN_TELEPORT:0.7:0.9"
+  checkpoint: "ENTITY_PLAYER_LEVELUP:0.8:1.2"
+  totem: "ITEM_TOTEM_USE:0.5:1.4"
+  eliminated: "ENTITY_WITHER_SPAWN:0.4:1.6"
+  win: "UI_TOAST_CHALLENGE_COMPLETE:0.8:1.0"
+  lose: "ENTITY_WITHER_DEATH:0.4:1.2"
+  join-request: "BLOCK_NOTE_BLOCK_BELL:1.0:1.2"
+  feather: "ENTITY_PHANTOM_FLAP:1.0:1.4"
+  throw: "ENTITY_SNOWBALL_THROW:0.6:0.5"
+  push: "ENTITY_PLAYER_ATTACK_KNOCKBACK:0.8:1.0"
+  time-warning: "BLOCK_NOTE_BLOCK_DIDGERIDOO:1.0:0.7"
+  menu-click: "UI_BUTTON_CLICK:0.5:1.0"
+  menu-deny: "ENTITY_VILLAGER_NO:0.6:1.0"
+
+countdown:
+  # Countdown messages in chat (lang countdown.chat)
+  chat: true
+  # Seconds announced in chat (all of them are shown as titles)
+  announce: [10, 5, 4, 3, 2, 1]
+
+# The (current/max) message when somebody joins or leaves a match
+player-count-message: true
+
+# Warn the match this many minutes before the time limit (empty = no warnings)
+time-warnings-minutes: [10, 5, 1]

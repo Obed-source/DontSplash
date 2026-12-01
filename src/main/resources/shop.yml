@@ -1,0 +1,92 @@
+# ===================================================================
+#  Shop (SHOP NPC, /shop). Everything here is for ONE match: bought in the lobby or the waiting
+#  room, handed out when your next match starts, and gone when that match ends (used or not).
+#
+#  Sell anything: add as many entries as you like. Each entry:
+#    name             shown name (empty = lang shop.names.<id>, else the id)
+#    description      extra lore lines in the menu
+#    price            cost per purchase (Vault / DontSplash coins, see economy.yml); 0 = free
+#    max-per-match    how many times it can be bought before one match
+#    slot             position in the shop menu
+#    permission       only players with it see and buy the entry ("" = everybody)
+#    adds-to          projectile | feather | totem (any key of items.yml game) -> extra units of
+#                     that item, stacked with the normal ones; none -> the item under "item"
+#    amount           units given per purchase
+#    item             the item given (adds-to: none): material, amount, name, lore,
+#                     custom-model-data, enchants... like items.yml. Leave it out to give no item.
+#    icon             menu icon (optional, same format; default: the item, else a chest)
+#    effects          potion effects at match start: "TYPE:level:seconds" (seconds -1 = whole match)
+#    actions          run at match start, once per purchase ("[console] give %player% ...",
+#                     "[player] ...", "[message] ...", "[sound] ...")
+#    buy-actions      run right when it is bought
+#  Everything bought is handed out when the next match starts and is gone when it ends.
+#  Plugins can change prices, refuse purchases and change what is handed out
+#  (ShopPurchaseEvent, ShopHandOutEvent).
+#  Remove or add entries freely: they will not come back on updates.
+# ===================================================================
+file-version: 1
+
+rows: 4
+
+items:
+  snowballs:
+    price: 15
+    max-per-match: 3
+    slot: 10
+    adds-to: projectile
+    amount: 3
+    item:
+      material: SNOWBALL
+      amount: 3
+  feather:
+    price: 25
+    max-per-match: 2
+    slot: 12
+    adds-to: feather
+    amount: 1
+    item:
+      material: FEATHER
+  totem:
+    price: 60
+    max-per-match: 1
+    slot: 14
+    adds-to: totem
+    amount: 1
+    item:
+      material: TOTEM_OF_UNDYING
+  spyglass:
+    price: 30
+    max-per-match: 1
+    slot: 16
+    adds-to: none
+    amount: 1
+    item:
+      material: SPYGLASS
+      name: "&b&lSpyglass &7(spot the creature from afar)"
+  quick-feet:
+    name: "&a&lQuick feet"
+    description:
+      - "&7Speed I for the first 60 seconds."
+    price: 40
+    max-per-match: 1
+    slot: 20
+    adds-to: none
+    icon:
+      material: SUGAR
+    effects:
+      - "SPEED:1:60"
+  lucky-pearl:
+    name: "&5&lLucky pearl"
+    description:
+      - "&7An extra snowball with a purple name,"
+      - "&7plus a little message. Edit it in shop.yml."
+    price: 20
+    max-per-match: 2
+    slot: 24
+    adds-to: none
+    amount: 1
+    item:
+      material: SNOWBALL
+      name: "&5Lucky pearl"
+    actions:
+      - "[message] &5Your lucky pearl is in your inventory."

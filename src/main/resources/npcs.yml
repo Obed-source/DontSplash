@@ -1,0 +1,45 @@
+# ===================================================================
+#  NPCs: real player models with a skin. On Minecraft 1.21.9+ they are the vanilla Mannequin
+#  entity (no plugin needed). On older servers Citizens player NPCs are used when Citizens is
+#  installed; without it NPCs are not spawned. The console says which one is in use.
+#  Only players in the lobby, the waiting room or setup see them.
+#  They turn their head to the closest player within look-range (each NPC on its own).
+#
+#  Move one to where you stand:  /ds npc place <id>      Take it away: /ds npc remove <id>
+#  skin:
+#    name: a Minecraft account whose skin is used, or
+#    value / signature: a textures property (e.g. from mineskin.org) for any skin
+#  actions: same as items.yml ("[player] shop", "[console] ...", "[bungee] server"...)
+#  Remove or add NPCs freely: they will not come back on updates.
+# ===================================================================
+file-version: 1
+
+# auto (Mannequin, else Citizens) | mannequin | citizens
+provider: auto
+
+# Blocks within which an NPC looks at the closest player (0 = never turns)
+look-range: 8.0
+
+npcs:
+  shop:
+    location: "world,105.441,103.0,94.424,-90.1,0.0"
+    title:
+      - "&e&lSHOP"
+      - "&7One-match extras"
+    skin:
+      name: "Notch"
+      value: ""
+      signature: ""
+    actions:
+      - "[player] shop"
+  cosmetics:
+    location: "world,131.613,103.0,94.553,90.2,0.0"
+    title:
+      - "&d&lCOSMETICS"
+      - "&7Trails, glows and more"
+    skin:
+      name: "jeb_"
+      value: ""
+      signature: ""
+    actions:
+      - "[player] cosmetics shop"
