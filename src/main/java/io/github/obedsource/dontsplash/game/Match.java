@@ -26,7 +26,7 @@ import io.github.obedsource.dontsplash.player.Session;
 import io.github.obedsource.dontsplash.util.Fx;
 import io.github.obedsource.dontsplash.util.Sched;
 import io.github.obedsource.dontsplash.util.Text;
-import io.github.obedsource.nukycore.engine.ModelEntity;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -78,7 +78,7 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
     private final Set<UUID> winners = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> requests = new ConcurrentHashMap<>();
     private final Set<UUID> accepted = ConcurrentHashMap.newKeySet();
-    private final Map<Integer, ModelEntity> creatures = new ConcurrentHashMap<>();
+    private final Map<Integer, Cascaron> creatures = new ConcurrentHashMap<>();
     private final Set<Integer> spawning = ConcurrentHashMap.newKeySet();
     private final Set<Entity> projectiles = ConcurrentHashMap.newKeySet();
     private final Set<Integer> warned = new HashSet<>();
@@ -316,7 +316,7 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         clearHazards(p);
         saveStats(gp);
         if (played && !leftEarly && startedAt > 0 && p.isOnline()) plugin.rewards().played(p);
-        for (ModelEntity e : creatures.values()) {
+        for (Cascaron e : creatures.values()) {
             if (e.carrier() != null) Sched.entity(e.carrier(), () -> e.removeViewer(p));
             else e.removeViewer(p);
         }
@@ -581,8 +581,8 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
                 }
             }
         }
-        // creatures removed by something else (chunk trouble, /nukycore removeall) come back
-        for (Map.Entry<Integer, ModelEntity> e : creatures.entrySet()) {
+        // creatures removed by something else (chunk trouble, a plugin killing entities) come back
+        for (Map.Entry<Integer, Cascaron> e : creatures.entrySet()) {
             if (e.getValue().isRemoved()) {
                 creatures.remove(e.getKey());
                 spawnCreature(e.getKey());
@@ -755,23 +755,23 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         Sched.at(at, () -> {
             spawning.remove(level);
             if (ended) return;
-            ModelEntity e = type.spawnHunter(at, new LevelHost(level), viewers);
+            Cascaron e = type.spawnHunter(at, new LevelHost(level), viewers);
             creatures.put(level, e);
             // anybody who joined the viewers set meanwhile
             for (Player p : online()) if (!e.canSee(p)) e.addViewer(p);
         });
     }
 
-    public ModelEntity creature(int level) {
+    public Cascaron creature(int level) {
         return creatures.get(level);
     }
 
-    public Map<Integer, ModelEntity> creatures() {
+    public Map<Integer, Cascaron> creatures() {
         return Map.copyOf(creatures);
     }
 
     public boolean isCreature(Entity e) {
-        for (ModelEntity m : creatures.values()) if (m != null && m.owns(e)) return true;
+        for (Cascaron m : creatures.values()) if (m != null && m.owns(e)) return true;
         return false;
     }
 
@@ -797,7 +797,7 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         }
         noiseEffect(at.getBlock(), big);
         if (level == 0) return false;
-        ModelEntity e = creatures.get(level);
+        Cascaron e = creatures.get(level);
         if (e == null || e.isRemoved() || e.world() != at.getWorld()) return false;
         // hearing-range 0 (default): it hears every noise of its zone, however far
         double range = plugin.settings().creature.hearingRange() * difficulty.hearing();
@@ -908,12 +908,12 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         }
 
         @Override
-        public boolean strike(Player victim, ModelEntity creature) {
+        public boolean strike(Player victim, Cascaron creature) {
             return Match.this.strike(victim);
         }
 
         @Override
-        public void spectate(Player spectator, ModelEntity creature) {
+        public void spectate(Player spectator, Cascaron creature) {
             Match.this.spectate(spectator, creature.carrier());
         }
 
@@ -1077,7 +1077,7 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
 
     /** Removes creatures and projectiles so nothing of this match stays on the arena. */
     private void cleanup() {
-        for (ModelEntity e : creatures.values()) {
+        for (Cascaron e : creatures.values()) {
             if (e.carrier() != null && e.carrier().isValid()) Sched.entity(e.carrier(), e::remove);
             else Sched.global(e::remove);
         }

@@ -3,7 +3,6 @@ package io.github.obedsource.dontsplash.config;
 import io.github.obedsource.dontsplash.arena.ArenaManager;
 import io.github.obedsource.dontsplash.util.Items;
 import io.github.obedsource.dontsplash.util.SoundSpec;
-import io.github.obedsource.nukycore.engine.ModelType;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -73,8 +72,8 @@ public final class Settings {
         }
     }
 
-    public record CreatureSettings(double wanderSpeed, double runSpeed, double acceleration, double knockbackResistance,
-                                   ModelType.LayerFilter terrain, double hearingRange, double moveNoiseDistance,
+    public record CreatureSettings(double wanderSpeed, double runSpeed, double acceleration, boolean waterOnly,
+                                   double hearingRange, double moveNoiseDistance,
                                    boolean sneakingSilent, double attackRange, int searchTicks, double darknessRadius,
                                    boolean screamer) {
     }
@@ -184,11 +183,10 @@ public final class Settings {
         defaultDifficulty = difficulties.containsKey(dd) ? dd : difficulties.keySet().iterator().next();
         ConfigurationSection cr = g.getConfigurationSection("creature");
         if (cr == null) cr = g.createSection("creature");
-        ModelType.LayerFilter terrain = "ground".equalsIgnoreCase(cr.getString("terrain", "water"))
-                ? ModelType.LayerFilter.GROUND : ModelType.LayerFilter.WATER;
+        boolean waterOnly = !"ground".equalsIgnoreCase(cr.getString("terrain", "water"));
         double wander = Math.max(0.01, cr.getDouble("wander-speed", 0.14));
         creature = new CreatureSettings(wander, Math.max(wander, cr.getDouble("run-speed", 2.2)),
-                Math.max(0.01, cr.getDouble("acceleration", 0.4)), cr.getDouble("knockback-resistance", 0.85), terrain,
+                Math.max(0.01, cr.getDouble("acceleration", 0.4)), waterOnly,
                 cr.getDouble("hearing-range", 0), Math.max(0.3, cr.getDouble("move-noise-distance", 1.5)),
                 cr.getBoolean("sneaking-is-silent", false), cr.getDouble("attack-range", 6.5), cr.getInt("search-ticks", 60),
                 cr.getDouble("roar-darkness-radius", 20), cr.getBoolean("screamer", false));

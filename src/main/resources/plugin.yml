@@ -1,12 +1,11 @@
 name: DontSplash
 version: '${project.version}'
 main: io.github.obedsource.dontsplash.DontSplash
-# Paper, Purpur and Folia from 1.21.4 (floor set by NukyCore) up to 26.x
+# Paper, Purpur and Folia from 1.21.4 (item_model component) up to 26.x
 api-version: '1.21.4'
 folia-supported: true
 author: Obed-Source
 description: "Water parkour horror minigame. Cross every level without a splash while a blind creature hunts the noise."
-depend: [NukyCore]
 softdepend: [PlaceholderAPI, Vault, Citizens]
 commands:
   game:

@@ -2,9 +2,6 @@ package io.github.obedsource.dontsplash.creature.cascaron;
 
 import io.github.obedsource.dontsplash.config.Settings;
 import io.github.obedsource.dontsplash.creature.CreatureHost;
-import io.github.obedsource.nukycore.anim.Animator;
-import io.github.obedsource.nukycore.engine.EntityBehavior;
-import io.github.obedsource.nukycore.engine.ModelEntity;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -15,7 +12,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -30,7 +26,7 @@ import java.util.function.Supplier;
  * whether a totem saves them. Everything it makes (sounds, particles, darkness) reaches only the
  * players of its match.
  */
-final class CascaronBehavior implements EntityBehavior {
+final class CascaronBehavior {
     private enum Mode { SPAWNING, WANDER, INVESTIGATE, SEARCH, ATTACK, GRAB, ROAR }
 
     private static final String S = "nukyhorror:cascaron.";
@@ -74,8 +70,8 @@ final class CascaronBehavior implements EntityBehavior {
 
     // ================================================================== hearing
 
-    boolean hear(ModelEntity e, Block at) {
-        if (mode == Mode.SPAWNING || mode == Mode.ATTACK || mode == Mode.GRAB || e.isDying()) return false;
+    boolean hear(Cascaron e, Block at) {
+        if (mode == Mode.SPAWNING || mode == Mode.ATTACK || mode == Mode.GRAB) return false;
         boolean fresh = noise == null || mode == Mode.WANDER || mode == Mode.SEARCH;
         noise = at;
         Location here = e.location();
@@ -91,12 +87,11 @@ final class CascaronBehavior implements EntityBehavior {
 
     // ================================================================== lifecycle
 
-    @Override
-    public void onSpawn(ModelEntity e) {
+    void onSpawn(Cascaron e) {
         Location l = e.location();
         home = l.clone();
         set(Mode.SPAWNING);
-        e.motion().stay();
+        e.stay();
         sound(l, "roar", 1.6f, 0.62f);
         sound(l, "click", 1.0f, 0.8f);
         Block feet = l.getBlock();
@@ -109,15 +104,14 @@ final class CascaronBehavior implements EntityBehavior {
         }
     }
 
-    @Override
-    public void onTick(ModelEntity e) {
+    void onTick(Cascaron e) {
         Settings.CreatureSettings s = cs();
         Location here = e.location();
         modeTicks++;
         trackSteps(here);
         switch (mode) {
             case SPAWNING -> {
-                e.motion().stay();
+                e.stay();
                 if (modeTicks >= 48) set(Mode.WANDER);
             }
             case WANDER -> wander(e, here);
@@ -132,13 +126,13 @@ final class CascaronBehavior implements EntityBehavior {
 
     // ================================================================== modes
 
-    private void wander(ModelEntity e, Location here) {
+    private void wander(Cascaron e, Location here) {
         ThreadLocalRandom r = ThreadLocalRandom.current();
-        boolean moving = e.motion().active();
+        boolean moving = e.walking();
         if (--wanderIn > 0 && !(moving && e.pathDone() && wanderIn > 8)) return;
         if (moving && r.nextDouble() < 0.1) {
             wanderIn = 25 + r.nextInt(35);
-            e.motion().stay();
+            e.stay();
             e.lookAt(here.clone().add(r.nextDouble(-6, 6), 1, r.nextDouble(-6, 6)));
             return;
         }
@@ -146,22 +140,18 @@ final class CascaronBehavior implements EntityBehavior {
         Location base = home != null && home.getWorld() == here.getWorld() && home.distanceSquared(here) < 36 * 36 ? home : here;
         double a = r.nextDouble(Math.PI * 2), d = 6 + r.nextDouble(12);
         Location to = new Location(here.getWorld(), base.getX() - Math.sin(a) * d, here.getY(), base.getZ() + Math.cos(a) * d);
-        e.motion().pace(1.0);
-        e.motion().moveTo(to);
-        e.motion().stopDistance(1.2);
+        e.walkTo(to, 1.0, 1.2);
         e.clearLook();
     }
 
-    private void investigate(ModelEntity e, Settings.CreatureSettings s, Location here) {
+    private void investigate(Cascaron e, Settings.CreatureSettings s, Location here) {
         if (noise == null) {
             set(Mode.WANDER);
             return;
         }
         Location goal = noise.getLocation().add(0.5, 0, 0.5);
         goal.setY(here.getY());
-        e.motion().pace(Math.max(1.0, s.runSpeed() * host.speedMultiplier() / s.wanderSpeed()));
-        e.motion().moveTo(goal);
-        e.motion().stopDistance(0.6);
+        e.walkTo(goal, Math.max(1.0, s.runSpeed() * host.speedMultiplier() / s.wanderSpeed()), 0.6);
         e.lookAt(noise.getLocation().add(0.5, 0.5, 0.5));
 
         if (flat(here, goal) <= host.killRadius() + s.attackRange()) {
@@ -169,21 +159,21 @@ final class CascaronBehavior implements EntityBehavior {
             if (p != null) {
                 victim = p;
                 set(Mode.ATTACK);
-                e.motion().stay();
-                e.play("attack", Animator.ACTION, 0.08f, 1.15f);
+                e.stay();
+                e.playAttack();
                 sound(here, "screech", 1.2f, 1.3f);
                 return;
             }
         }
         if ((e.pathDone() && modeTicks > 6) || modeTicks > 20 * 25) {
             set(Mode.SEARCH);
-            e.motion().stay();
+            e.stay();
             sound(here, "click", 1.0f, 0.8f);
         }
     }
 
-    private void search(ModelEntity e, Settings.CreatureSettings s, Location here) {
-        e.motion().stay();
+    private void search(Cascaron e, Settings.CreatureSettings s, Location here) {
+        e.stay();
         if (modeTicks % 18 == 1 && noise != null) {
             ThreadLocalRandom r = ThreadLocalRandom.current();
             e.lookAt(noise.getLocation().add(0.5 + r.nextDouble(-3, 3), 0.3, 0.5 + r.nextDouble(-3, 3)));
@@ -194,7 +184,7 @@ final class CascaronBehavior implements EntityBehavior {
             if (p != null) {
                 victim = p;
                 set(Mode.ATTACK);
-                e.play("attack", Animator.ACTION, 0.08f, 1.15f);
+                e.playAttack();
                 return;
             }
         }
@@ -206,8 +196,8 @@ final class CascaronBehavior implements EntityBehavior {
         }
     }
 
-    private void attacking(ModelEntity e, Location here) {
-        e.motion().stay();
+    private void attacking(Cascaron e, Location here) {
+        e.stay();
         if (victim != null) e.lookAt(victim);
         if (modeTicks == 2) sound(here, "swipe", 1.3f, 0.75f);
         if (modeTicks == ATTACK_HIT_TICK) {
@@ -215,7 +205,7 @@ final class CascaronBehavior implements EntityBehavior {
                 startGrab(e, here);
                 return;
             }
-            Location claw = e.bonePoint("hand_r", 0, 0, 2);
+            Location claw = e.clawPoint();
             if (claw.getBlock().getType() == Material.WATER) {
                 host.particle(Particle.SPLASH, claw.clone().add(0, 0.8, 0), 120, 0.8, 0.3, 0.8, 0.3);
                 host.sound(claw, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, SoundCategory.HOSTILE, 1.4f, 0.6f);
@@ -233,10 +223,10 @@ final class CascaronBehavior implements EntityBehavior {
 
     // ================================================================== the screamer
 
-    private void startGrab(ModelEntity e, Location here) {
+    private void startGrab(Cascaron e, Location here) {
         set(Mode.GRAB);
-        e.motion().stay();
-        e.play("grab", Animator.ACTION, 0.06f, 1f);
+        e.stay();
+        e.playGrab();
         grabFrom = victim.getLocation();
         if (!victim.getPassengers().isEmpty()) victim.eject();   // spectators riding them
         victim.removePotionEffect(PotionEffectType.DARKNESS);
@@ -249,11 +239,11 @@ final class CascaronBehavior implements EntityBehavior {
         }
     }
 
-    private void grabbing(ModelEntity e, Location here) {
-        e.motion().stay();
+    private void grabbing(Cascaron e, Location here) {
+        e.stay();
         Player v = victim;
         if (v == null || !v.isOnline() || v.isDead() || !host.isTarget(v) || v.getWorld() != here.getWorld()) {
-            e.stop(Animator.ACTION, 0.5f);
+            e.endMove();
             release(v);
             victim = null;
             set(Mode.SEARCH);
@@ -261,7 +251,7 @@ final class CascaronBehavior implements EntityBehavior {
         }
         double yr = Math.toRadians(e.yaw());
         double fx = -Math.sin(yr), fz = Math.cos(yr);
-        float k = e.type.size;
+        float k = e.size();
         Location hold = new Location(here.getWorld(), here.getX() + fx * HOLD_FORWARD * k, here.getY() + HOLD_FEET * k,
                 here.getZ() + fz * HOLD_FORWARD * k);
         double ease = Math.min(1.0, modeTicks / 5.0);
@@ -269,7 +259,7 @@ final class CascaronBehavior implements EntityBehavior {
         at.setX(grabFrom.getX() + (hold.getX() - grabFrom.getX()) * ease);
         at.setY(grabFrom.getY() + (hold.getY() - grabFrom.getY()) * ease);
         at.setZ(grabFrom.getZ() + (hold.getZ() - grabFrom.getZ()) * ease);
-        Location eye = e.bonePoint("eye", 0, 0, 0.6f);
+        Location eye = e.eyePoint(0.6f);
         Location cam = at.clone().add(0, v.getEyeHeight(), 0);
         double dx = eye.getX() - cam.getX(), dy = eye.getY() - cam.getY(), dz = eye.getZ() - cam.getZ();
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
@@ -301,7 +291,7 @@ final class CascaronBehavior implements EntityBehavior {
         }
         if (modeTicks == GRAB_KILL_TICK) {
             release(v);
-            e.stop(Animator.ACTION, 0.5f);
+            e.endMove();
             boolean out = host.strike(v, e);
             if (out) {
                 host.particle(Particle.BLOCK, at.clone().add(0, 1, 0), 40, 0.3, 0.5, 0.3, 0.1, Material.REDSTONE_BLOCK.createBlockData());
@@ -328,18 +318,18 @@ final class CascaronBehavior implements EntityBehavior {
         victim = null;
     }
 
-    private void startRoar(ModelEntity e, Mode then) {
+    private void startRoar(Cascaron e, Mode then) {
         afterRoar = then;
         set(Mode.ROAR);
-        e.motion().stay();
-        e.play("roar", Animator.ACTION, 0.25f, 1f);
+        e.stay();
+        e.playRoar();
     }
 
-    private void roaring(ModelEntity e, Settings.CreatureSettings s, Location here) {
-        e.motion().stay();
+    private void roaring(Cascaron e, Settings.CreatureSettings s, Location here) {
+        e.stay();
         if (modeTicks == 8) {
             sound(here, "roar", 2.2f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.15f);
-            Location mouth = e.bonePoint("eye", 0, 0, 2f);
+            Location mouth = e.eyePoint(2f);
             host.particle(Particle.LARGE_SMOKE, mouth, 30, 0.8, 0.6, 0.8, 0.04);
             if (s.darknessRadius() > 0) {
                 double r2 = s.darknessRadius() * s.darknessRadius();
@@ -359,10 +349,10 @@ final class CascaronBehavior implements EntityBehavior {
 
     // ================================================================== reactions
 
-    @Override
-    public boolean onDamage(ModelEntity e, EntityDamageEvent ev, Entity attacker) {
+    /** Something hit it (it never takes damage). A running player who hits it gives away where they are. */
+    void onHit(Cascaron e, Entity attacker) {
         Entity src = attacker instanceof Projectile pr && pr.getShooter() instanceof Entity sh ? sh : attacker;
-        if (src instanceof Player p && !e.isDying()) {
+        if (src instanceof Player p) {
             if (host.isTarget(p)) {
                 if (ThreadLocalRandom.current().nextInt(3) == 0) sound(e.location(), "hurt", 1.2f, 1.3f);
                 hear(e, p.getLocation().getBlock());
@@ -370,21 +360,13 @@ final class CascaronBehavior implements EntityBehavior {
                 host.spectate(p, e);
             }
         }
-        return false;
     }
 
-    @Override
-    public void onInteract(ModelEntity e, Player player) {
+    void onClick(Cascaron e, Player player) {
         if (!host.isTarget(player) && e.canSee(player)) host.spectate(player, e);
     }
 
-    @Override
-    public Location respawnLocation(ModelEntity e, Location lastKnown) {
-        return lastKnown;
-    }
-
-    @Override
-    public void onRemove(ModelEntity e) {
+    void onRemove(Cascaron e) {
         releaseAll();
     }
 

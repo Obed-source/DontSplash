@@ -9,7 +9,7 @@ Limb poses in every clip come from a two-bone IK solved here, so hands and feet 
 on the ground while the body moves over them (no foot sliding at the reference speeds).
 
 Outputs:
-  src/main/resources/models/cascaron.model.json   bones and clips for NukyCore
+  src/main/resources/models/cascaron.model.json   bones and clips of El Cascaron
   src/main/resources/pack/nukyhorror_assets.zip   item models + texture (+ sounds, see build_sounds.py)
   model/cascaron.bbmodel, model/cascaron.png       Blockbench project and texture
 """

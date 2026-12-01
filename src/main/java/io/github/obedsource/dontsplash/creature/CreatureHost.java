@@ -1,6 +1,6 @@
 package io.github.obedsource.dontsplash.creature;
 
-import io.github.obedsource.nukycore.engine.ModelEntity;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -29,10 +29,10 @@ public interface CreatureHost {
     double killRadius();
 
     /** The creature caught this player. Returns true when the player is out of the match (no totem). */
-    boolean strike(Player victim, ModelEntity creature);
+    boolean strike(Player victim, Cascaron creature);
 
     /** A spectator clicked the creature: watch from it. */
-    void spectate(Player spectator, ModelEntity creature);
+    void spectate(Player spectator, Cascaron creature);
 
     boolean screamer();
 

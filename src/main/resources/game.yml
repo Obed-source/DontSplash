@@ -129,13 +129,12 @@ ambience:
   # warm_ocean makes the sewer water toxic green. none = leave the map alone
   water-biome: warm_ocean
 
-# El Cascaron (NukyCore model). One per level and match; only its match sees and hears it.
+# El Cascaron. One per level and match; only its match sees and hears it.
 creature:
   # Blocks per tick. A sprinting player moves about 0.28.
   wander-speed: 0.14
   run-speed: 2.2
   acceleration: 0.4
-  knockback-resistance: 0.85
   # water = moves only through water; ground = any flat ground at its height (water included)
   terrain: water
   # Blocks it hears a noise from (times the difficulty's hearing). 0 = every noise of its zone, however far

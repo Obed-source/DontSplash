@@ -83,3 +83,18 @@ match:
 bungee:
   # Server used by "[bungee]" item actions without a name (BungeeCord / Velocity)
   lobby-server: "lobby"
+
+# The resource pack with the creature, its sounds, the overlays and the water. DontSplash serves it
+# itself; players on other computers need "public-host" set to this server's IP or domain and the
+# port open, or upload plugins/DontSplash/dontsplash_pack.zip somewhere and put its link in "external-url".
+resource-pack:
+  enabled: true
+  port: 8166
+  public-host: 127.0.0.1
+  external-url: ''
+  # true = players who decline the pack are kicked
+  required: false
+  # Text on the download screen ('' = the client's default)
+  prompt: ''
+  # Ticks after joining before the pack is sent
+  join-delay-ticks: 30

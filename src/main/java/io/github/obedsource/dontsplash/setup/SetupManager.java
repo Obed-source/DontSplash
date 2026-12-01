@@ -13,7 +13,7 @@ import io.github.obedsource.dontsplash.util.Fx;
 import io.github.obedsource.dontsplash.util.Items;
 import io.github.obedsource.dontsplash.util.Sched;
 import io.github.obedsource.dontsplash.util.Text;
-import io.github.obedsource.nukycore.engine.ModelEntity;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -163,7 +163,7 @@ public final class SetupManager implements Listener {
 
     private void close(Player p, SetupSession s) {
         if (s.markers != null) s.markers.cancel();
-        for (ModelEntity e : s.previews.values()) removeModel(e);
+        for (Cascaron e : s.previews.values()) removeModel(e);
         s.previews.clear();
         Session ses = plugin.sessions().get(p.getUniqueId());
         if (ses != null) ses.setup(null);
@@ -174,7 +174,7 @@ public final class SetupManager implements Listener {
         for (Map.Entry<UUID, SetupSession> e : sessions.entrySet()) {
             SetupSession s = e.getValue();
             if (s.markers != null) s.markers.cancel();
-            for (ModelEntity m : s.previews.values()) {
+            for (Cascaron m : s.previews.values()) {
                 try {
                     m.remove();
                 } catch (RuntimeException ignored) {
@@ -250,9 +250,9 @@ public final class SetupManager implements Listener {
             return;
         }
         Level removed = levels.remove(levels.size() - 1);
-        ModelEntity prev = s.previews.remove(removed.number());
+        Cascaron prev = s.previews.remove(removed.number());
         if (prev != null) removeModel(prev);
-        ModelEntity open = s.previews.remove(s.current().number());
+        Cascaron open = s.previews.remove(s.current().number());
         if (open != null) removeModel(open);
         s.current(newLevel(s.arena()));
         Fx.msg(p, "setup.level-removed", "level", removed.number());
@@ -363,20 +363,20 @@ public final class SetupManager implements Listener {
     }
 
     private void showPreview(Player p, SetupSession s, Level l) {
-        ModelEntity old = s.previews.remove(l.number());
+        Cascaron old = s.previews.remove(l.number());
         if (old != null) removeModel(old);
         Location at = l.creatureSpawn();
         CreatureType type = plugin.creatures().getOrDefault(l.creatureType());
         if (at == null || type == null) return;
         Sched.at(at, () -> {
-            ModelEntity e = type.spawnPreview(at, List.of(p.getUniqueId()));
-            ModelEntity prev = s.previews.put(l.number(), e);
+            Cascaron e = type.spawnPreview(at, List.of(p.getUniqueId()));
+            Cascaron prev = s.previews.put(l.number(), e);
             if (prev != null) removeModel(prev);
             if (!sessions.containsKey(p.getUniqueId())) removeModel(e);
         });
     }
 
-    private static void removeModel(ModelEntity e) {
+    private static void removeModel(Cascaron e) {
         if (e.carrier() != null && e.carrier().isValid()) Sched.entity(e.carrier(), e::remove);
         else Sched.global(e::remove);
     }

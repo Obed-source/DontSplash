@@ -11,8 +11,7 @@ import io.github.obedsource.dontsplash.items.HotbarItems;
 import io.github.obedsource.dontsplash.player.Session;
 import io.github.obedsource.dontsplash.util.Sched;
 import io.github.obedsource.dontsplash.util.SoundSpec;
-import io.github.obedsource.nukycore.NukyCore;
-import io.github.obedsource.nukycore.engine.ModelEntity;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -250,9 +249,9 @@ public final class GameListener implements Listener {
             if (!m.has(hp.getUniqueId()) || m.player(hp.getUniqueId()) == null || !m.player(hp.getUniqueId()).alive()) ev.setCancelled(true);
             return;
         }
-        NukyCore core = NukyCore.get();
-        if (core != null && core.entities().isPart(hit) && !m.isCreature(hit)) {
-            ModelEntity owner = core.entities().byEntity(hit.getVehicle() != null ? hit.getVehicle() : hit);
+        var cascarones = plugin.cascarones();
+        if (cascarones.isPart(hit) && !m.isCreature(hit)) {
+            Cascaron owner = cascarones.byEntity(hit.getVehicle() != null ? hit.getVehicle() : hit);
             if (owner == null || !m.isCreature(owner.carrier())) ev.setCancelled(true);
         }
     }
@@ -269,8 +268,7 @@ public final class GameListener implements Listener {
             return;
         }
         if (m == null) return;
-        NukyCore core = NukyCore.get();
-        if (ev.getHitEntity() != null && core != null && core.entities().isPart(ev.getHitEntity())) return;
+        if (ev.getHitEntity() != null && plugin.cascarones().isPart(ev.getHitEntity())) return;
         Block cell = null;
         if (ev.getHitBlock() != null) {
             Block hit = ev.getHitBlock();

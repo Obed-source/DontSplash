@@ -5,9 +5,7 @@ import io.github.obedsource.dontsplash.creature.CreatureType;
 import io.github.obedsource.dontsplash.game.Match;
 import io.github.obedsource.dontsplash.player.Session;
 import io.github.obedsource.dontsplash.util.Text;
-import io.github.obedsource.nukycore.NukyCore;
-import io.github.obedsource.nukycore.engine.ModelEntity;
-import io.github.obedsource.nukycore.model.ModelBlueprint;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -27,7 +25,7 @@ import java.util.Locale;
 public final class AdminCommand implements TabExecutor {
     private final DontSplash plugin;
     /** Creatures spawned by /ds spawncreature, so they can be cleared again. */
-    private final List<ModelEntity> debugCreatures = new ArrayList<>();
+    private final List<Cascaron> debugCreatures = new ArrayList<>();
     /** Standalone test item-displays spawned by /ds spawncreature (the raw pack test). */
     private final List<org.bukkit.entity.Entity> debugDisplays = new ArrayList<>();
 
@@ -150,7 +148,7 @@ public final class AdminCommand implements TabExecutor {
         }
         if (args.length > 1 && args[1].equalsIgnoreCase("clear")) {
             int n = 0;
-            for (ModelEntity e : debugCreatures) {
+            for (Cascaron e : debugCreatures) {
                 if (e != null && !e.isRemoved()) {
                     e.remove();
                     n++;
@@ -170,25 +168,17 @@ public final class AdminCommand implements TabExecutor {
         }
         // viewers = null -> PUBLIC: visible to everyone. If it is still invisible, the problem is the
         // render / resource pack, not the match's viewer set.
-        ModelEntity e = type.spawnPreview(p.getLocation(), null);
+        Cascaron e = type.spawnPreview(p.getLocation(), null);
         debugCreatures.add(e);
         // Make sure this client has the model pack, so the custom item models can actually render.
-        NukyCore core = NukyCore.get();
-        if (core != null) core.sendPack(p);
+        plugin.pack().send(p);
 
-        ModelBlueprint bp = e.type.blueprint;
-        int modelBones = 0;
-        String firstKey = "-";
-        for (int i = 0; i < bp.bones; i++) {
-            if ((bp.flags[i] & ModelBlueprint.FLAG_MODEL) != 0) {
-                if (modelBones == 0 && bp.itemModel[i] != null) firstKey = bp.itemModel[i].toString();
-                modelBones++;
-            }
-        }
+        int modelBones = e.partCount();
+        String firstKey = e.bodyModel() != null ? e.bodyModel().toString() : "-";
         p.sendMessage(Text.parse("&a[debug] spawned &f" + type.id() + "&a PUBLIC at your feet."));
         p.sendMessage(Text.parse("&7 carrier alive: &f" + (e.carrier() != null && e.carrier().isValid())
                 + " &7| spawned: &f" + e.isSpawned()));
-        p.sendMessage(Text.parse("&7 model bones: &f" + modelBones + "&7 of &f" + bp.bones
+        p.sendMessage(Text.parse("&7 model parts: &f" + modelBones
                 + "&7 | item displays now: &f" + e.displayCount() + "&7 | first item_model: &f" + firstKey));
 
         // Raw pack test: one standalone ItemDisplay (NOT part of the model, no carrier) showing the
@@ -217,12 +207,12 @@ public final class AdminCommand implements TabExecutor {
                     + " using &f" + firstKey + "&e. If you see IT, the pack works."));
         }
 
-        p.sendMessage(Text.parse("&7 Pack resent. Run &f/nukycore info&7 for live &fdisplays=&7, then tell me:"));
+        p.sendMessage(Text.parse("&7 Pack resent (live creatures: &f" + plugin.cascarones().count() + "&7). Then tell me:"));
         p.sendMessage(Text.parse("&7 1) the standalone display ahead visible? 2) anything at your feet?"));
 
         // Report the body part count again a second later: 0 now AND later = never created;
         // a positive number now that drops to 0 = created then culled.
-        final ModelEntity fe = e;
+        final Cascaron fe = e;
         p.getScheduler().runDelayed(plugin, t ->
                 p.sendMessage(Text.parse("&7 [debug +1s] item displays on the model: &f" + fe.displayCount())), null, 20L);
     }

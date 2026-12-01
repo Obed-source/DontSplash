@@ -14,7 +14,7 @@
     <properties>
         <!--
             Supported servers: Paper / Purpur / Folia 1.21.4 up to 26.x.
-            The floor comes from NukyCore (item_model component and item definitions, 1.21.4).
+            The floor is 1.21.4: the creature is drawn with the item_model component and item definitions.
             Everything is built on API that exists across that whole range (entity visibility,
             per-player sounds and particles, Folia-style schedulers), so no packet library is needed.
         -->
@@ -59,13 +59,6 @@
             <version>1.7.1</version>
             <scope>provided</scope>
             <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
-        </dependency>
-        <!-- the engine, installed in the local Maven repository by NukyCore's mvn install -->
-        <dependency>
-            <groupId>io.github.obedsource</groupId>
-            <artifactId>nukycore</artifactId>
-            <version>1.0.0</version>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 

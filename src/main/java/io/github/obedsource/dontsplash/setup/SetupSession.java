@@ -2,7 +2,7 @@ package io.github.obedsource.dontsplash.setup;
 
 import io.github.obedsource.dontsplash.arena.Arena;
 import io.github.obedsource.dontsplash.arena.Level;
-import io.github.obedsource.nukycore.engine.ModelEntity;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascaron;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Location;
 
@@ -19,7 +19,7 @@ public final class SetupSession {
     /** Zone corners of the open level, kept as clicked (block positions) for the markers. */
     Location cornerA, cornerB;
     boolean nextIsA = true;
-    final Map<Integer, ModelEntity> previews = new ConcurrentHashMap<>();
+    final Map<Integer, Cascaron> previews = new ConcurrentHashMap<>();
     ScheduledTask markers;
 
     SetupSession(UUID editor, Arena arena, boolean editing) {

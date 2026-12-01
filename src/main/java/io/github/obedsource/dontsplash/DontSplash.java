@@ -10,6 +10,8 @@ import io.github.obedsource.dontsplash.config.Settings;
 import io.github.obedsource.dontsplash.cosmetics.CosmeticService;
 import io.github.obedsource.dontsplash.creature.CreatureRegistry;
 import io.github.obedsource.dontsplash.creature.cascaron.CascaronType;
+import io.github.obedsource.dontsplash.creature.cascaron.Cascarones;
+import io.github.obedsource.dontsplash.pack.ResourcePack;
 import io.github.obedsource.dontsplash.creature.cascaron.ScreamerMask;
 import io.github.obedsource.dontsplash.game.GameListener;
 import io.github.obedsource.dontsplash.game.MatchManager;
@@ -32,7 +34,6 @@ import io.github.obedsource.dontsplash.stats.StatsStore;
 import io.github.obedsource.dontsplash.util.Fx;
 import io.github.obedsource.dontsplash.util.Items;
 import io.github.obedsource.dontsplash.util.Sched;
-import io.github.obedsource.nukycore.NukyCore;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
@@ -66,6 +67,8 @@ public final class DontSplash extends JavaPlugin {
     private MenuService menus;
     private ProtectionListener protection;
     private CreatureRegistry creatures;
+    private Cascarones cascarones;
+    private ResourcePack pack;
     private ScreamerMask masks;
     private io.github.obedsource.dontsplash.game.FogBanks fogs;
     private io.github.obedsource.dontsplash.game.Ambience ambience;
@@ -78,12 +81,6 @@ public final class DontSplash extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        NukyCore core = NukyCore.get();
-        if (core == null) {
-            getLogger().severe("NukyCore is not running: DontSplash needs it for the creatures");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
         Sched.init(this);
         Items.init(this);
         Fx.init(this);
@@ -113,15 +110,19 @@ public final class DontSplash extends JavaPlugin {
         displays = new io.github.obedsource.dontsplash.lobby.LobbyDisplays(this);
         dimensions = new io.github.obedsource.dontsplash.lobby.DimensionBlocker(this);
 
-        CascaronType cascaron = new CascaronType(core, () -> settings, masks);
         try {
-            cascaron.load(this);
+            cascarones = new Cascarones(this);
+            pack = new ResourcePack(this, () -> {
+                var section = settings.config.get().getConfigurationSection("resource-pack");
+                return section != null ? section : new org.bukkit.configuration.MemoryConfiguration();
+            });
+            pack.start();
         } catch (IOException | RuntimeException ex) {
             getLogger().severe("Could not load El Cascaron: " + ex);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        creatures.register(cascaron);
+        creatures.register(new CascaronType(cascarones, () -> settings, masks));
 
         stats.open();
         arenas.load();
@@ -141,7 +142,7 @@ public final class DontSplash extends JavaPlugin {
         Sched.globalLater(worldRules::apply, 1L);
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, Actions.BUNGEE_CHANNEL);
-        for (Listener l : new Listener[]{new ConnectionListener(this), protection, new GameListener(this), new ChatListener(this),
+        for (Listener l : new Listener[]{new ConnectionListener(this), pack, protection, new GameListener(this), new ChatListener(this),
                 setup, worldRules, menus, cosmetics, masks, ambience, displays, dimensions}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -222,8 +223,8 @@ public final class DontSplash extends JavaPlugin {
         if (visibility != null) visibility.showAll();
         if (sidebar != null) for (Player p : Bukkit.getOnlinePlayers()) sidebar.remove(p);
         if (stats != null) stats.close();
-        NukyCore core = NukyCore.get();
-        if (core != null) core.unregisterPack(this);
+        if (cascarones != null) cascarones.shutdown();
+        if (pack != null) pack.stop();
     }
 
     /** /dontsplash reload: every file again. Running matches keep their settings. */
@@ -314,6 +315,14 @@ public final class DontSplash extends JavaPlugin {
 
     public CreatureRegistry creatures() {
         return creatures;
+    }
+
+    public Cascarones cascarones() {
+        return cascarones;
+    }
+
+    public ResourcePack pack() {
+        return pack;
     }
 
     public io.github.obedsource.dontsplash.game.FogBanks fogs() {

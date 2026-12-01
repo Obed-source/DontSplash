@@ -36,9 +36,8 @@ public final class ConnectionListener implements Listener {
         Player p = ev.getPlayer();
         Session s = plugin.sessions().get(p);
         s.state(PlayerState.LOBBY);
-        // NukyCore sends a resource pack shortly after joining: greet once it is loaded
-        io.github.obedsource.nukycore.NukyCore core = io.github.obedsource.nukycore.NukyCore.get();
-        s.awaitingPack = core != null && core.packs().current() != null;
+        // the resource pack is sent shortly after joining: greet once it is loaded
+        s.awaitingPack = plugin.pack().active();
         if (s.awaitingPack) Sched.entityLater(p, () -> plugin.lobby().greet(p), 20L * 45);   // never stuck without a welcome
         plugin.lobby().send(p, true);
         plugin.tab().update(p);
