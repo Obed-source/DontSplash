@@ -1,26 +1,26 @@
-<p align="center"><img src="../images/banner_es.png" alt="DontSplash"></p>
+<p align="center"><img src="../images/banner_en.png" alt="DontSplash"></p>
 
-# Wiki de DontSplash
+# DontSplash Wiki
 
-Parkour sobre agua inspirado en el juego DontSplash de Roblox, con una criatura ciega, The Pumpkin, que caza por el ruido. Esta wiki explica cómo instalarlo, cómo crear arenas y qué controla cada archivo de configuración.
+Water parkour inspired by the Roblox game DontSplash, with a blind creature, The Pumpkin, that hunts by sound. This wiki explains how to install it, how to build arenas and what each configuration file controls.
 
-## Empezar
-- [Instalación](Instalacion.md): requisitos, primer arranque, lobby y sala de espera.
-- [Cómo se juega](Como-se-juega.md): niveles, ruido, ítems y cómo te atrapan.
-- [Crear arenas](Crear-arenas.md): el modo creador paso a paso.
+## Getting started
+- [Installation](Installation.md): requirements, first start, lobby and waiting room.
+- [How to play](How-to-play.md): levels, noise, items and how you get caught.
+- [Arena setup](Arena-setup.md): setup mode step by step.
 
-## El juego
-- [La criatura](La-criatura.md): cómo oye, cómo caza y cómo se ajusta su dificultad.
-- [Plataformas iluminadas](Plataformas-iluminadas.md): verdaderas, falsas y su ciclo de brillo.
-- [Peligros y ambiente](Peligros.md): niebla, nubes de sangre, murciélagos, miedo y música.
-- [Partidas](Partidas.md): crear, unirse, privacidad, dificultades y espectadores.
+## The game
+- [The creature](The-creature.md): how it hears, how it hunts and how its difficulty is tuned.
+- [Lit platforms](Lit-platforms.md): true, false and their glow cycle.
+- [Hazards and ambience](Hazards.md): fog, blood clouds, bats, fear and music.
+- [Matches](Matches.md): creating, joining, privacy, difficulties and spectators.
 
-## El servidor
-- [Lobby](Lobby.md): NPCs, hologramas, marcadores, tablist, chat e ítems.
-- [Economía, tienda y cosméticos](Economia-tienda-cosmeticos.md)
-- [Pack de recursos](Pack-de-recursos.md): cómo llega el pack a los jugadores.
-- [Configuración](Configuracion.md): qué contiene cada archivo.
-- [Comandos y permisos](Comandos-y-permisos.md)
+## The server
+- [Lobby](Lobby.md): NPCs, holograms, scoreboards, tab list, chat and items.
+- [Economy, shop and cosmetics](Economy-shop-cosmetics.md)
+- [Resource pack](Resource-pack.md): how the pack reaches players.
+- [Configuration](Configuration.md): what each file holds.
+- [Commands and permissions](Commands-and-permissions.md)
 - [Placeholders](Placeholders.md)
 
-Soporte: [Discord](https://discord.gg/Gwwqu9c4rz)
+Support: [Discord](https://discord.gg/Gwwqu9c4rz)

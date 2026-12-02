@@ -1,34 +1,34 @@
 # Placeholders
 
-[← Inicio](Home.md)
+[← Home](Home.md)
 
-Dentro de DontSplash (marcadores, hologramas, tablist, mensajes) se escriben como `%nombre%`. En otros plugins, con PlaceholderAPI, como `%dontsplash_nombre%`.
+Inside DontSplash (scoreboards, holograms, tab list, messages) they are written as `%name%`. In other plugins, through PlaceholderAPI, as `%dontsplash_name%`.
 
-## Servidor y jugador
-| Placeholder | Valor |
+## Server and player
+| Placeholder | Value |
 |---|---|
-| `%server_ip%` | IP de `config.yml` |
-| `%online%`, `%lobby_online%` | Jugadores conectados / en el lobby |
-| `%matches%` | Partidas activas |
-| `%date%` | Fecha |
-| `%player%` | Nombre |
-| `%prefix%`, `%suffix%`, `%name_color%` | Del grupo de la tablist |
-| `%coins%`, `%coins_raw%` | Saldo con y sin formato |
-| `%state%` | Lobby, espera, jugando, espectando o creador |
+| `%server_ip%` | IP from `config.yml` |
+| `%online%`, `%lobby_online%` | Players online / in the lobby |
+| `%matches%` | Active matches |
+| `%date%` | Date |
+| `%player%` | Name |
+| `%prefix%`, `%suffix%`, `%name_color%` | From the tab list group |
+| `%coins%`, `%coins_raw%` | Balance with and without formatting |
+| `%state%` | Lobby, waiting, playing, spectating or setup |
 
-## Estadísticas
-`%stat_<estadística>%` y `%stat_<estadística>_formatted%` (para tiempos), con: `wins`, `losses`, `games_played`, `eliminations`, `totems_used`, `levels_completed`, `matches_created`, `time_played`, `best_time`, `last_time`, `win_streak`, `best_win_streak`.
+## Stats
+`%stat_<stat>%` and `%stat_<stat>_formatted%` (for times), with: `wins`, `losses`, `games_played`, `eliminations`, `totems_used`, `levels_completed`, `matches_created`, `time_played`, `best_time`, `last_time`, `win_streak`, `best_win_streak`.
 
-## Tops
-`%top_<estadística>_<posición>_name%` y `%top_<estadística>_<posición>_value%`, por ejemplo `%top_wins_1_name%`.
+## Leaderboards
+`%top_<stat>_<position>_name%` and `%top_<stat>_<position>_value%`, for example `%top_wins_1_name%`.
 
-## Partida
-| Placeholder | Valor |
+## Match
+| Placeholder | Value |
 |---|---|
-| `%match_name%`, `%match_owner%`, `%match_map%` | Nombre, creador y mapa |
-| `%match_difficulty%`, `%match_privacy%`, `%match_state%` | Dificultad, privacidad y estado |
-| `%match_players%`, `%match_max%`, `%match_alive%` | Jugadores, máximo y vivos |
-| `%match_levels%`, `%match_time%`, `%match_time_left%` | Niveles, tiempo y tiempo restante |
-| `%player_level%` | Tu nivel |
-| `%player_totems%`, `%player_snowballs%` | Tus tótems y bolas de nieve |
-| `%player_hazards%` | Peligros de tu nivel |
+| `%match_name%`, `%match_owner%`, `%match_map%` | Name, owner and map |
+| `%match_difficulty%`, `%match_privacy%`, `%match_state%` | Difficulty, privacy and state |
+| `%match_players%`, `%match_max%`, `%match_alive%` | Players, maximum and alive |
+| `%match_levels%`, `%match_time%`, `%match_time_left%` | Levels, time and time left |
+| `%player_level%` | Your level |
+| `%player_totems%`, `%player_snowballs%` | Your totems and snowballs |
+| `%player_hazards%` | Hazards on your level |

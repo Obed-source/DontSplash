@@ -81,7 +81,7 @@ A complete server in a `.zip`, already set up, with the map, the plugins and eve
 | `/arena create\|edit\|setspawn\|setgoal\|nextlevel\|undo\|finish\|cancel\|list\|info\|tp\|delete` | Map setup (`dontsplash.setup`) |
 | `/ds reload\|setlobby\|setwaiting\|build\|matches\|end\|hologram\|npc\|coins` | Admin (`dontsplash.admin`) |
 
-Every command and permission: [wiki](https://github.com/Obed-source/DontSplash/wiki/Comandos-y-permisos). PlaceholderAPI placeholders under `%dontsplash_...%`: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeholders). The wiki is in Spanish.
+Every command and permission: [wiki](https://github.com/Obed-source/DontSplash/wiki/Commands-and-permissions). PlaceholderAPI placeholders under `%dontsplash_...%`: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeholders).
 
 <p align="center"><img src="docs/images/h_support_en.png" alt="Support"></p>
 

@@ -1,24 +1,24 @@
 # Lobby
 
-[← Inicio](Home.md)
+[← Home](Home.md)
 
 ## NPCs (`npcs.yml`)
-NPCs con skin para la tienda y los cosméticos (y los que añadas), con acciones al hacer clic. Giran la cabeza hacia el jugador más cercano.
-- En 1.21.9+ usan el maniquí del juego base. En versiones anteriores usan Citizens si está instalado.
-- `/ds npc place <id>` lo mueve donde estás; `/ds npc remove <id>` lo quita; `/ds npc list` muestra su estado.
-- Skin: `name` de una cuenta, o `value` y `signature` (por ejemplo, de mineskin.org).
+NPCs with skins for the shop and cosmetics (and any you add), with click actions. They turn their head toward the nearest player.
+- On 1.21.9+ they use the vanilla mannequin. On older versions they use Citizens if it is installed.
+- `/ds npc place <id>` moves it to where you stand; `/ds npc remove <id>` removes it; `/ds npc list` shows their status.
+- Skin: `name` of an account, or `value` and `signature` (for example, from mineskin.org).
 
-## Hologramas (`holograms.yml`)
-Textos con placeholders y tops (victorias, mejor tiempo, rachas…). Cada jugador ve su copia: sus propios valores, y su posición debajo del top si no aparece en él. Un clic invierte el orden solo para ese jugador.
-- `/ds hologram place <id>` donde estás, mirando hacia donde se leerá; `/ds hologram remove <id>`.
+## Holograms (`holograms.yml`)
+Text with placeholders and leaderboards (wins, best time, streaks…). Each player sees their own copy: their own values, and their position below the leaderboard if they are not on it. A click reverses the order for that player only.
+- `/ds hologram place <id>` where you stand, facing where it will be read; `/ds hologram remove <id>`.
 
-## Marcador lateral (`scoreboards.yml`)
-Uno distinto para el lobby, la sala de espera, la partida, los espectadores y el creador. Admite todos los [placeholders](Placeholders.md). En Folia no hay marcador lateral, porque Folia no tiene esa función.
+## Sidebar (`scoreboards.yml`)
+A different one for the lobby, the waiting room, the match, spectators and setup. Supports every [placeholder](Placeholders.md). Folia has no sidebar, because Folia doesn't support it.
 
-## Tablist y chat (`tablist.yml`, `chat.yml`)
-Cabecera, pie y prefijos por grupo (`dontsplash.group.<grupo>`). El chat está separado entre el lobby y cada partida, y los mensajes de entrada y salida se configuran.
+## Tab list and chat (`tablist.yml`, `chat.yml`)
+Header, footer and prefixes per group (`dontsplash.group.<group>`). Chat is split between the lobby and each match, and join and leave messages are configurable.
 
-## Ítems y reglas (`items.yml`, `lobby.yml`)
-- Ítems de hotbar para el lobby, la sala de espera y los espectadores, con acciones: `[player]`, `[console]`, `[message]`, `[sound]` y `[bungee]`.
-- Reglas del lobby: sin daño, sin hambre, sin romper ni poner bloques, rescate del vacío. `dontsplash.fly` permite volar en el lobby con doble salto.
-- Para construir en el lobby, `/ds build` desactiva sus reglas para ti.
+## Items and rules (`items.yml`, `lobby.yml`)
+- Hotbar items for the lobby, the waiting room and spectators, with actions: `[player]`, `[console]`, `[message]`, `[sound]` and `[bungee]`.
+- Lobby rules: no damage, no hunger, no breaking or placing blocks, void rescue. `dontsplash.fly` lets players fly in the lobby with a double jump.
+- To build in the lobby, `/ds build` turns its rules off for you.
