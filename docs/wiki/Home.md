@@ -2,7 +2,7 @@
 
 # Wiki de DontSplash
 
-Parkour sobre agua con una criatura ciega que caza por el ruido. Esta wiki explica cómo instalarlo, cómo crear arenas y qué controla cada archivo de configuración.
+Parkour sobre agua inspirado en el juego DontSplash de Roblox, con una criatura ciega, The Pumpkin, que caza por el ruido. Esta wiki explica cómo instalarlo, cómo crear arenas y qué controla cada archivo de configuración.
 
 ## Empezar
 - [Instalación](Instalacion.md): requisitos, primer arranque, lobby y sala de espera.

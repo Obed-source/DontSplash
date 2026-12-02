@@ -15,7 +15,7 @@ commands:
     permission: dontsplash.play
   arena:
     description: "Build and manage arenas (setup mode)."
-    usage: /arena <create|edit|setspawn|setgoal|nextlevel|undo|push|finish|cancel|list|info|tp|delete>
+    usage: /arena <create|edit|setspawn|setgoal|nextlevel|undo|finish|cancel|list|info|tp|delete>
     permission: dontsplash.setup
   dontsplash:
     description: "DontSplash administration."

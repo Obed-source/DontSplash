@@ -46,7 +46,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Everything on the arena: only the creature hurts (1 heart, totems), goal plates, snowballs that
- * only the match sees, the feather, pushing, the void, and the noises the creature hears.
+ * only the match sees, the feather, the void, and the noises the creature hears.
  */
 public final class GameListener implements Listener {
     private final DontSplash plugin;
@@ -95,7 +95,7 @@ public final class GameListener implements Listener {
         Entity damager = ev instanceof EntityDamageByEntityEvent by ? by.getDamager() : null;
         if (damager instanceof Player d) {
             ev.setCancelled(true);
-            push(d, p, m);
+            hitPlayer(d, p, m);
             return;
         }
         if (damager != null && m.isCreature(damager)) {
@@ -117,26 +117,10 @@ public final class GameListener implements Listener {
         if (s.state() == PlayerState.SPECTATING) ev.setCancelled(true);
     }
 
-    /** Pushing: no damage, only a shove, on levels that allow it. */
-    private void push(Player from, Player to, Match m) {
+    /** One player hits another: nothing happens, except that a spectator's hit means "watch this one". */
+    private void hitPlayer(Player from, Player to, Match m) {
         Session sf = session(from);
-        if (sf == null || sf.state() != PlayerState.PLAYING || sf.match() != m) {
-            if (sf != null && sf.state() == PlayerState.SPECTATING && sf.match() == m) m.spectate(from, to);
-            return;
-        }
-        int lf = m.level(from.getUniqueId()), lt = m.level(to.getUniqueId());
-        Level lv = m.arenaData().level(lf);
-        if (lf != lt || lv == null || !lv.push()) return;
-        Settings cfg = plugin.settings();
-        long now = System.currentTimeMillis();
-        if (now - sf.lastPush < cfg.pushCooldown * 50L) return;
-        sf.lastPush = now;
-        Vector dir = to.getLocation().toVector().subtract(from.getLocation().toVector()).setY(0);
-        if (dir.lengthSquared() < 1e-4) dir = from.getLocation().getDirection().setY(0);
-        dir.normalize().multiply(cfg.pushStrength).setY(cfg.pushUpward);
-        Vector v = dir;
-        Sched.entity(to, () -> to.setVelocity(to.getVelocity().add(v)));
-        for (Player a : m.online()) playAt(a, "push", to.getLocation());
+        if (sf != null && sf.state() == PlayerState.SPECTATING && sf.match() == m) m.spectate(from, to);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

@@ -26,14 +26,6 @@ projectile:
   # Throw speed of the snowball
   speed: 1.5
 
-# Pushing other players (no damage, only knockback). Each level has its own switch in setup (/arena push),
-# new levels take the default: levels from this number on allow it (0 = never by default).
-push:
-  default-from-level: 2
-  strength: 0.9
-  upward: 0.35
-  cooldown-ticks: 8
-
 spectator:
   # Fly speed of eliminated players (0.0 - 1.0)
   fly-speed: 0.12
@@ -174,7 +166,7 @@ ambience:
       sewer1: 125
       sewer2: 100
 
-# El Cascaron. One per level and match; only its match sees and hears it.
+# The Pumpkin, the creature. One per level and match; only its match sees and hears it.
 creature:
   # Blocks per tick. A sprinting player moves about 0.28.
   wander-speed: 0.14

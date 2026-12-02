@@ -22,7 +22,7 @@
 | `/coins` | `/monedas`, `/balance` | Tu saldo |
 
 ## Arenas (`dontsplash.setup`, OP)
-`/arena create|edit|setspawn|setgoal|nextlevel|undo|push|finish|cancel|tutorial|list|info|tp|delete|name|description|icon|toggle`. Ver [Crear arenas](Crear-arenas.md).
+`/arena create|edit|setspawn|setgoal|nextlevel|undo|finish|cancel|tutorial|list|info|tp|delete|name|description|icon|toggle`. Ver [Crear arenas](Crear-arenas.md).
 
 ## Administración (`dontsplash.admin`, OP)
 | Comando | Uso |

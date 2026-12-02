@@ -2,7 +2,7 @@
 
 [← Inicio](Home.md)
 
-El pack trae el modelo y los sonidos del Cascarón, el agua de alcantarilla, la niebla, la niebla roja, las manchas de sangre, la viñeta y la música. DontSplash lo construye al arrancar (`plugins/DontSplash/dontsplash_pack.zip`) y lo envía a cada jugador poco después de entrar.
+El pack trae el modelo y los sonidos de The Pumpkin, el agua de alcantarilla, la niebla, la niebla roja, las manchas de sangre, la viñeta y la música. DontSplash lo construye al arrancar (`plugins/DontSplash/dontsplash_pack.zip`) y lo envía a cada jugador poco después de entrar.
 
 ## Opciones (`config.yml` → `resource-pack`)
 | Opción | Qué controla |

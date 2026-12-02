@@ -2,8 +2,6 @@
 
 [← Inicio](Home.md)
 
-<img src="../images/how_es.png" alt="Cómo se juega">
-
 ## El recorrido
 Una arena tiene varios **niveles**. Cada uno empieza donde terminó el anterior y acaba en su **meta**: basta con pasar por ella, caminando, nadando o saltando por encima. La placa de presión que suele haber ahí es decoración. Quien cruza la meta del último nivel gana.
 
@@ -23,8 +21,8 @@ La criatura de tu nivel oye todos los ruidos de su zona y corre hacia el último
 
 La [tienda](Economia-tienda-cosmeticos.md) vende extras de estos ítems para la siguiente partida.
 
-## Empujones
-En los niveles que marques al crear la arena (`/arena push on`), golpear a otro jugador lo empuja sin hacerle daño. Por defecto se activa desde el nivel 2 (`push.default-from-level`). Entre jugadores nunca hay daño.
+## Entre jugadores
+Los jugadores no pueden golpearse ni empujarse. El golpe de un espectador sobre un jugador sirve para mirar la partida desde él.
 
 ## Caer al vacío
 Bajar de `player.void-y` te devuelve al inicio de tu nivel.

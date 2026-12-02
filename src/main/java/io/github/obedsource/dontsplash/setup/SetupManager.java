@@ -160,7 +160,6 @@ public final class SetupManager implements Listener {
 
     private Level newLevel(Arena a) {
         Level l = new Level(a.levelCount() + 1);
-        l.push(plugin.settings().pushFromLevel > 0 && l.number() >= plugin.settings().pushFromLevel);
         if (l.number() > 1) l.start(a.level(l.number() - 1).goal());
         CreatureType first = plugin.creatures().getOrDefault(null);
         if (first != null) l.creatureType(first.id());
@@ -248,14 +247,6 @@ public final class SetupManager implements Listener {
         Fx.msg(p, "setup.goal-set", "level", l.number());
         Fx.sound(p, "checkpoint");
         tutorial(p, s);
-    }
-
-    public void push(Player p, Boolean on) {
-        SetupSession s = need(p);
-        if (s == null) return;
-        boolean v = on == null ? !s.current().push() : on;
-        s.current().push(v);
-        Fx.msg(p, v ? "setup.push-on" : "setup.push-off", "level", s.current().number());
     }
 
     /** Closes the open level and starts the next one at its goal. */
@@ -703,9 +694,6 @@ public final class SetupManager implements Listener {
                 Component next = button("setup.tutorial.button-next", "/arena nextlevel");
                 Component fin = button("setup.tutorial.button-finish", "/arena finish");
                 p.sendMessage(Component.text("  ").append(next).append(Component.text("  ")).append(fin));
-                p.sendMessage(Text.parse(lang.format("setup.tutorial.push-state", "state",
-                        lang.format(l.push() ? "setup.tutorial.on" : "setup.tutorial.off"))).append(Component.space())
-                        .append(button("setup.tutorial.button-push", "/arena push")));
             }
             case DONE -> {
             }

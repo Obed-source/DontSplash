@@ -120,7 +120,7 @@ public final class DontSplash extends JavaPlugin {
             });
             pack.start();
         } catch (IOException | RuntimeException ex) {
-            getLogger().severe("Could not load El Cascaron: " + ex);
+            getLogger().severe("Could not load The Pumpkin: " + ex);
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

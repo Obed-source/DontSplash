@@ -47,8 +47,6 @@ public final class Settings {
     public final double featherForward, featherUpward;
     public final int featherCooldown;
     public final double projectileSpeed;
-    public final int pushFromLevel, pushCooldown;
-    public final double pushStrength, pushUpward;
     public final float spectatorFlySpeed;
     public final String defaultDifficulty;
     public final Map<String, Difficulty> difficulties = new LinkedHashMap<>();
@@ -190,10 +188,6 @@ public final class Settings {
         featherUpward = g.getDouble("feather.upward", 0.75);
         featherCooldown = Math.max(0, g.getInt("feather.cooldown-ticks", 10));
         projectileSpeed = Math.max(0.2, g.getDouble("projectile.speed", 1.5));
-        pushFromLevel = g.getInt("push.default-from-level", 2);
-        pushStrength = g.getDouble("push.strength", 0.9);
-        pushUpward = g.getDouble("push.upward", 0.35);
-        pushCooldown = Math.max(0, g.getInt("push.cooldown-ticks", 8));
         spectatorFlySpeed = (float) Math.max(0.01, Math.min(1.0, g.getDouble("spectator.fly-speed", 0.12)));
         ConfigurationSection ds = g.getConfigurationSection("difficulties");
         if (ds != null) {

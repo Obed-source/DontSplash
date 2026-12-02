@@ -8,7 +8,7 @@ La configuración está repartida por temas en `plugins/DontSplash/`. Las opcion
 |---|---|
 | `config.yml` | Idioma, IP mostrada, funciones activas, almacenamiento, reglas de mundos, partidas, Bungee y pack de recursos |
 | `lobby.yml` | Lobby, sala de espera y reglas del lobby |
-| `game.yml` | Jugador, dificultades, criatura, miedo, peligros, nubes, murciélagos, música, plataformas y empujones |
+| `game.yml` | Jugador, dificultades, criatura, miedo, peligros, nubes, murciélagos, música y plataformas |
 | `items.yml` | Ítems del lobby, la sala de espera, la partida, los espectadores y el creador |
 | `effects.yml` | Títulos, sonidos y cuenta atrás |
 | `chat.yml` | Mensajes de entrada y salida, y formatos de chat |

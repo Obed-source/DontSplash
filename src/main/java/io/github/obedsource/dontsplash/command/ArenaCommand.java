@@ -24,7 +24,7 @@ import java.util.Locale;
  * <pre>
  * /arena create &lt;id&gt; | edit &lt;id&gt;     enter setup mode
  * /arena setspawn | setgoal          (where you stand, with your facing)
- * /arena nextlevel | undo | push [on|off] | finish | cancel | tutorial
+ * /arena nextlevel | undo | finish | cancel | tutorial
  * /arena list | info &lt;id&gt; | tp &lt;id&gt; [level] | delete &lt;id&gt;
  * /arena name &lt;id&gt; &lt;text&gt; | description &lt;id&gt; &lt;text&gt; | icon &lt;id&gt; | toggle &lt;id&gt;
  * </pre>
@@ -64,7 +64,6 @@ public final class ArenaCommand implements TabExecutor {
             case "setgoal" -> plugin.setup().setGoal(p);
             case "nextlevel", "next" -> plugin.setup().nextLevel(p);
             case "undo" -> plugin.setup().undoLevel(p);
-            case "push" -> plugin.setup().push(p, args.length > 1 ? args[1].equalsIgnoreCase("on") : null);
             case "finish", "save" -> plugin.setup().finish(p);
             case "cancel" -> plugin.setup().cancel(p);
             case "tutorial" -> {
@@ -78,7 +77,6 @@ public final class ArenaCommand implements TabExecutor {
                 Fx.msg(p, "arena.info-header", "arena", a.id(), "name", a.displayName(), "levels", a.levelCount());
                 for (Level l : a.levels()) {
                     Fx.msg(p, "arena.info-level", "level", l.number(), "creature", l.creatureType(),
-                            "push", lang.format(l.push() ? "setup.tutorial.on" : "setup.tutorial.off"),
                             "zone", (int) (l.maxX() - l.minX()) + "x" + (int) (l.maxZ() - l.minZ()));
                 }
             }
@@ -157,7 +155,7 @@ public final class ArenaCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return GameCommand.filter(List.of("create", "edit", "setspawn", "setgoal", "nextlevel", "undo", "push", "finish", "cancel",
+            return GameCommand.filter(List.of("create", "edit", "setspawn", "setgoal", "nextlevel", "undo", "finish", "cancel",
                     "tutorial", "list", "info", "tp", "delete", "name", "description", "icon", "toggle"), args[0]);
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
@@ -165,7 +163,6 @@ public final class ArenaCommand implements TabExecutor {
             List<String> out = new ArrayList<>();
             switch (sub) {
                 case "edit", "info", "tp", "delete", "name", "description", "icon", "toggle" -> plugin.arenas().all().forEach(a -> out.add(a.id()));
-                case "push" -> out.addAll(List.of("on", "off"));
                 default -> {
                 }
             }

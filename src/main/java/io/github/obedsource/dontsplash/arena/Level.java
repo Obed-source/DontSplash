@@ -20,7 +20,6 @@ public final class Level {
     private Location goal;
     private Location creatureSpawn;
     private String creatureType = "cascaron";
-    private boolean push;
     /** True platforms in the order they were picked (that order is the lighting order). */
     private final List<Platform> truePlatforms = new CopyOnWriteArrayList<>();
     private final List<Platform> falsePlatforms = new CopyOnWriteArrayList<>();
@@ -96,14 +95,6 @@ public final class Level {
 
     public void creatureType(String id) {
         this.creatureType = id;
-    }
-
-    public boolean push() {
-        return push;
-    }
-
-    public void push(boolean on) {
-        this.push = on;
     }
 
     // ================================================================== platforms

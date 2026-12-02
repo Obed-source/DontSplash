@@ -44,7 +44,6 @@ sounds:
   join-request: "BLOCK_NOTE_BLOCK_BELL:1.0:1.2"
   feather: "ENTITY_PHANTOM_FLAP:1.0:1.4"
   throw: "ENTITY_SNOWBALL_THROW:0.6:0.5"
-  push: "ENTITY_PLAYER_ATTACK_KNOCKBACK:0.8:1.0"
   time-warning: "BLOCK_NOTE_BLOCK_DIDGERIDOO:1.0:0.7"
   menu-click: "UI_BUTTON_CLICK:0.5:1.0"
   menu-deny: "ENTITY_VILLAGER_NO:0.6:1.0"

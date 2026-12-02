@@ -22,7 +22,7 @@ public final class Session {
     public volatile boolean awaitingPack;
     /** The join line meant for the player themself, shown once the pack screen is gone. */
     public volatile net.kyori.adventure.text.Component pendingJoinLine;
-    public volatile long lastGoal, lastFeather, lastPush;
+    public volatile long lastGoal, lastFeather;
     public volatile int spectateIndex;
 
     public Session(UUID id) {

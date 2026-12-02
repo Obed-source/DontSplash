@@ -76,7 +76,6 @@ public final class ArenaManager {
                 l.goal(loc(w, s.getString("goal")));
                 l.creatureSpawn(loc(w, s.getString("creature.location")));
                 l.creatureType(s.getString("creature.type", "cascaron"));
-                l.push(s.getBoolean("push", false));
                 readPlatforms(id, l, s.getConfigurationSection("platforms"), worldName);
                 a.mutableLevels().add(l);
             }
@@ -106,7 +105,6 @@ public final class ArenaManager {
             y.set(p + ".goal", str(l.goal()));
             y.set(p + ".creature.type", l.creatureType());
             y.set(p + ".creature.location", str(l.creatureSpawn()));
-            y.set(p + ".push", l.push());
             writePlatforms(y, p + ".platforms", l, world);
         }
         try {

@@ -38,8 +38,7 @@ Se configuran en `items.yml` → `setup`.
 | `/arena name <id> <texto>`, `/arena description <id> <texto>` | Nombre y descripción del menú |
 | `/arena icon <id>` | Icono: el ítem que tengas en la mano |
 | `/arena toggle <id>` | Activar o desactivar la arena |
-| `/arena push on\|off` | Empujones en el nivel abierto |
 | `/arena delete <id>` | Borrar (el archivo queda como `<id>.deleted`) |
 
 ## Dónde se guarda
-`plugins/DontSplash/arenas/<id>.yml`: zonas, inicios, metas, criaturas, empujones y plataformas de cada nivel.
+`plugins/DontSplash/arenas/<id>.yml`: zonas, inicios, metas, criaturas y plataformas de cada nivel.

@@ -3,7 +3,7 @@
 #  The rest of the options are split by topic:
 #    lobby.yml        lobby / waiting room locations and lobby rules
 #    items.yml        hotbar items (lobby, waiting room, match, spectator, setup)
-#    game.yml         difficulties, creature, feather, push, totems
+#    game.yml         difficulties, creature, feather, totems, hazards, platforms
 #    effects.yml      titles, sounds, countdown
 #    chat.yml         join / leave messages and chat formats
 #    tablist.yml      tab list header / footer and prefix groups

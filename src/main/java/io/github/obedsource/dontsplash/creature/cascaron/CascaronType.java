@@ -29,7 +29,7 @@ public final class CascaronType implements CreatureType {
 
     @Override
     public String displayName() {
-        return "El Cascaron";
+        return "The Pumpkin";
     }
 
     @Override

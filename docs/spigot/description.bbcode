@@ -1,50 +1,36 @@
 [CENTER][IMG]https://i.ibb.co/r2d0XPZh/dontsplash-banner-en.png[/IMG]
 
-[SIZE=5][B]A water parkour minigame where a blind creature hunts by sound.[/B][/SIZE]
-Players cross each level of an arena jumping from platform to platform. Every fall and every stroke in the water makes noise, and El Cascaron runs to it. Get caught in the water near that noise and it drags you out of the match.
+[SIZE=5][B]A water parkour minigame for Minecraft, inspired by the Roblox game DontSplash.[/B][/SIZE]
+Cross every level jumping from platform to platform without falling in the water: down below, The Pumpkin hears every splash.
 
-[B]Paper, Purpur and Folia · 1.21.4 to 26.x · Java 21[/B]
+[B]Paper, Purpur and Folia · 1.21.4 to 26.x[/B]
 Vault, PlaceholderAPI and Citizens are used when installed. Nothing else is needed.[/CENTER]
 
-[CENTER][IMG]https://i.ibb.co/F4JQtzGX/dontsplash-h-how-en.png[/IMG]
-[IMG]https://i.ibb.co/2HYrYVs/dontsplash-how-en.png[/IMG][/CENTER]
+[CENTER][IMG]https://i.ibb.co/F4JQtzGX/dontsplash-h-how-en.png[/IMG][/CENTER]
 
 [LIST]
-[*][B]A goal per level.[/B] A level ends when you pass its goal. The last goal wins the match.
-[*][B]Noise.[/B] Falling or swimming in the water makes noise. A snowball makes noise where it lands, so it pulls the creature away from you.
-[*][B]Tools.[/B] The feather launches you where you look. Each totem in your hand saves you once: back to the start of the level instead of out.
-[*][B]Shoving.[/B] On the levels you choose, players can push each other. They never take damage from it.
+[*][B]A goal per level.[/B] Each level ends when you reach its goal. Clear the last level and you win.
+[*][B]Noise.[/B] Falling in the water or swimming makes noise. Throw things to distract the monster.
+[*][B]Tools.[/B] You get tools that help you survive the level, like boosts, totems and more.
 [/LIST]
 
-[CENTER][IMG]https://i.ibb.co/p6fwbwG5/dontsplash-h-creature-en.png[/IMG]
+[CENTER][IMG]https://i.ibb.co/mF5fS0Mm/dontsplash-h-creature-en-v2.png[/IMG]
 [IMG]https://i.ibb.co/q3snLP3g/dontsplash-creature-en.png[/IMG][/CENTER]
 
-El Cascaron is a custom animated model: it stalks, roars, slams the water and grabs its victim. Each match has its own creature on every level, seen only by that match.
 [LIST]
-[*]It is blind and hunts what it hears: it runs to the last noise in its zone, searches around it, then goes back to roaming.
-[*]It gets faster every level. The difficulty sets how fast it starts and ends, how far it hears and how close to the noise it grabs.
-[*]It can't be hit, and projectiles fly through it.
-[*][B]Fear.[/B] When it is close, the screen edges turn red, a heartbeat pounds louder and faster, you hear heavy breathing and the screen shakes. When it hears you, you feel it at once.
+[*][B]It's blind[/B], so be careful with noise. It can stay listening to the last noise in its zone and search around it before it goes back to roaming.
+[*][B]It gets faster every level.[/B] The difficulty rises level after level: it gets more aggressive.
+[*][B]Fear.[/B] Make noise and let it come close, and terror kicks in. You'll have to calm down to keep going.
 [/LIST]
-
-[CENTER][IMG]https://i.ibb.co/zVgM6f7p/dontsplash-h-platforms-en.png[/IMG]
-[IMG]https://i.ibb.co/PbwYz2b/dontsplash-platforms-en.png[/IMG][/CENTER]
-
-A level type built on memory. In setup you right click one block of each platform to mark it [B]true[/B] or [B]false[/B]:
-[LIST]
-[*]The true ones glow together for a few seconds, then go dark, again and again. Only the players on that level see it.
-[*]The false ones look exactly the same. Step on one and you drop into the water, splash included.
-[*]Runners on these levels play under darkness and slowness that comes and goes.
-[/LIST]
-Timings, glow color and effects are in game.yml. A one-after-another mode is included too.
 
 [CENTER][IMG]https://i.ibb.co/qLP6Bnh3/dontsplash-h-hazards-en.png[/IMG][/CENTER]
 
 [LIST]
-[*][B]Fog[/B] thick around every runner.
+[*][B]Fog[/B] thick around every player.
 [*][B]Random hazards per level[/B]: darkness, blindness or heavy water (slow, no jumping). They come and go, and the whole match gets the same ones. Add your own with potion effects and particles.
-[*][B]Blood clouds[/B]: red stains and red mist at random spots. Touching one counts as being grabbed. More of them, and wider, on every level.
-[*][B]Bats[/B] burst out around the players, and now and then all of them attack at once with a screech and a shove.
+[*][B]Blood clouds[/B]: red stains and red mist at random spots. Touching one counts as being caught. More of them, and wider, on every level.
+[*][B]Bats[/B] burst out around the players, and now and then all of them attack at once with a screech.
+[*][B]Lit platforms[/B]: the true ones glow for a few seconds; the false ones look the same, but you fall in.
 [*]Sewer water, a dark vignette and horror music during the match, from the resource pack the plugin hosts itself.
 [/LIST]
 
@@ -52,12 +38,24 @@ Timings, glow color and effects are in game.yml. A one-after-another mode is inc
 
 [LIST]
 [*]Every player can open a match: map, player limit, difficulty, public or private. Private matches get join requests the owner accepts or denies.
-[*]Several matches can run [B]on the same map at the same time[/B]. Each one sees only its own players, creature, clouds and bats.
-[*]Players who are out keep watching through another player's view.
+[*][B]Map x arena system[/B]: the same arena is reused for every match that is created.
+[*][B]Spectator mode[/B] after you die.
 [*]Stats per player (wins, best time, streaks, levels completed, totems used and more) with leaderboards.
 [/LIST]
 
-[CENTER][IMG]https://i.ibb.co/1tTgWsmZ/dontsplash-h-setup-en.png[/IMG][/CENTER]
+[CENTER][IMG]https://i.ibb.co/pjw848JY/dontsplash-h-try-en-v2.png[/IMG]
+
+A complete server in a .zip, already set up, with the map, the plugins and everything ready to jump in and play.
+
+[B]Download:[/B] coming soon[/CENTER]
+
+[CENTER][IMG]https://i.ibb.co/21sJhY7x/dontsplash-h-gameplay-en-v2.png[/IMG]
+
+Video coming soon[/CENTER]
+
+[CENTER][IMG]https://i.ibb.co/1tTgWsmZ/dontsplash-h-setup-en.png[/IMG]
+
+Video coming soon[/CENTER]
 
 [B]/arena create <id>[/B] starts setup with a chat tutorial that shows what is missing and has clickable commands:
 [LIST=1]
@@ -86,7 +84,7 @@ Timings, glow color and effects are in game.yml. A one-after-another mode is inc
 /lobby   /profile   /cosmetics   /shop   /coins
 
 Arena setup (dontsplash.setup)
-/arena create | edit | setspawn | setgoal | nextlevel | undo | push | finish | cancel
+/arena create | edit | setspawn | setgoal | nextlevel | undo | finish | cancel
        list | info | tp | delete | name | description | icon | toggle
 
 Admin (dontsplash.admin)

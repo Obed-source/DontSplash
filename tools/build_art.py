@@ -1,8 +1,7 @@
 """Promo art for the README, the wiki and the SpigotMC page (docs/images):
 
-  banner_<lang>.png     title banner with El Cascaron
-  creature.png          El Cascaron in three poses
-  how_<lang>.png        how a match plays, in 4 steps
+  banner_<lang>.png     title banner with The Pumpkin
+  creature_<lang>.png   The Pumpkin in three poses
   platforms_<lang>.png  true (glowing) and false platforms over the sewer water
   h_<id>_<lang>.png     section headers
 
@@ -36,30 +35,24 @@ TEXT = {
     "es": {
         "tagline": "PARKOUR SOBRE AGUA  ·  MINIJUEGO DE TERROR",
         "sub": "Cruza cada nivel sin salpicar. Algo ciego escucha bajo el agua.",
-        "how": [("SALTA", "Cruza las plataformas\nhasta la meta del nivel."),
-                ("NO SALPIQUES", "Caer o nadar en el agua\nhace ruido."),
-                ("TE OYE", "El Cascarón es ciego:\ncorre hacia el ruido."),
-                ("TE ATRAPA", "En el agua, cerca del ruido:\ntótem o quedas fuera.")],
         "true": "VERDADERAS: brillan juntas unos segundos",
         "false": "FALSAS: se ven igual, caes al agua",
         "creature": ["Quieto", "Acechando", "Rugido"],
-        "headers": {"creature": "LA CRIATURA", "how": "CÓMO SE JUEGA", "platforms": "PLATAFORMAS ILUMINADAS",
+        "headers": {"creature": "THE PUMPKIN", "how": "CÓMO SE JUEGA", "platforms": "PLATAFORMAS ILUMINADAS",
                     "hazards": "PELIGROS", "matches": "PARTIDAS", "setup": "CREAR ARENAS", "shop": "TIENDA Y COSMÉTICOS",
-                    "commands": "COMANDOS", "placeholders": "PLACEHOLDERS", "support": "SOPORTE"},
+                    "commands": "COMANDOS", "placeholders": "PLACEHOLDERS", "support": "SOPORTE",
+                    "try": "PRUÉBALO TÚ MISMO", "gameplay": "GAMEPLAY"},
     },
     "en": {
         "tagline": "WATER PARKOUR  ·  HORROR MINIGAME",
         "sub": "Cross every level without a splash. Something blind is listening below.",
-        "how": [("JUMP", "Cross the platforms\nto the level's goal."),
-                ("DON'T SPLASH", "Falling or swimming\nin the water makes noise."),
-                ("IT HEARS YOU", "El Cascaron is blind:\nit runs to the noise."),
-                ("IT GRABS YOU", "In the water near the noise:\na totem or you're out.")],
         "true": "TRUE: they glow together for a few seconds",
         "false": "FALSE: they look the same, you fall in",
         "creature": ["Still", "Stalking", "Roar"],
-        "headers": {"creature": "THE CREATURE", "how": "HOW IT PLAYS", "platforms": "LIT PLATFORMS",
+        "headers": {"creature": "THE PUMPKIN", "how": "HOW IT PLAYS", "platforms": "LIT PLATFORMS",
                     "hazards": "HAZARDS", "matches": "MATCHES", "setup": "BUILDING ARENAS", "shop": "SHOP & COSMETICS",
-                    "commands": "COMMANDS", "placeholders": "PLACEHOLDERS", "support": "SUPPORT"},
+                    "commands": "COMMANDS", "placeholders": "PLACEHOLDERS", "support": "SUPPORT",
+                    "try": "TRY IT YOURSELF", "gameplay": "GAMEPLAY"},
     },
 }
 
@@ -254,28 +247,6 @@ def creature_sheet(lang, shots):
     return grain(img, 6)
 
 
-def how(lang):
-    w, h = 1200, 360
-    img = murk(w, h, seed=41, red=0.3)
-    d = ImageDraw.Draw(img)
-    steps = TEXT[lang]["how"]
-    bw, gap = 255, 40
-    x = (w - (4 * bw + 3 * gap)) // 2
-    for i, (head, body) in enumerate(steps):
-        box = [x, 60, x + bw, 300]
-        d.rounded_rectangle(box, radius=14, fill=(10, 13, 8, 210), outline=(150, 18, 24, 255) if i == 3 else (90, 110, 62, 255), width=3)
-        d.ellipse([x + bw / 2 - 30, 30, x + bw / 2 + 30, 90], fill=(150, 18, 24, 255) if i == 3 else (52, 66, 38, 255),
-                  outline=BONE + (255,), width=3)
-        text(img, (x + bw / 2, 60), str(i + 1), 40, fnt=TITLE, anchor="mm")
-        text(img, (x + bw / 2, 128), head, 30, fnt=TITLE, anchor="ma", fill=(215, 60, 60) if i == 3 else BONE)
-        text(img, (x + bw / 2, 180), body, 19, anchor="ma", spacing=8, alpha=230, align="center")
-        if i < 3:
-            ax = x + bw + 10
-            d.polygon([(ax, 170), (ax + gap - 20, 180), (ax, 190)], fill=BONE + (200,))
-        x += bw + gap
-    return grain(img, 5)
-
-
 def platforms(lang):
     w, h = 1200, 460
     img = murk(w, h, seed=51, red=0.25)
@@ -348,7 +319,6 @@ def main():
     for lang in ("es", "en"):
         banner(lang, still).convert("RGB").save(os.path.join(OUT, f"banner_{lang}.png"), optimize=True)
         creature_sheet(lang, [still, walk, roar]).convert("RGB").save(os.path.join(OUT, f"creature_{lang}.png"), optimize=True)
-        how(lang).convert("RGB").save(os.path.join(OUT, f"how_{lang}.png"), optimize=True)
         platforms(lang).convert("RGB").save(os.path.join(OUT, f"platforms_{lang}.png"), optimize=True)
         for i, (key, label) in enumerate(TEXT[lang]["headers"].items()):
             header(label, 60 + i).convert("RGB").save(os.path.join(OUT, f"h_{key}_{lang}.png"), optimize=True)
