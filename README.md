@@ -62,6 +62,7 @@ Download the complete server in a `.rar` with the map and every plugin set up. J
 `/arena edit <id>` takes you to the map to add levels or platforms. Nobody can start a match on a map while it is being edited.
 
 <p align="center"><img src="docs/images/h_shop_en.png" alt="Shop and cosmetics"></p>
+<p align="center"><img src="docs/images/npc_shop.png" alt="Shop NPC" height="420"> <img src="docs/images/npc_cosmetics.png" alt="Cosmetics NPC" height="420"></p>
 
 - **Shop** of extras for the next match, more snowballs, feathers, totems, potion effects, items or commands you set up.
 - **Cosmetics:** particle trails (trail, helix, halo, orbit, cloud, ring and spiral), projectile trails and glow colors. They can be bought in-game or granted through permissions.
