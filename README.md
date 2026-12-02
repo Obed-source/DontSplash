@@ -42,8 +42,7 @@ Vault, PlaceholderAPI and Citizens are used if installed. You don't need anythin
 
 Download the complete server in a `.zip` with the map and every plugin set up. Just start it and play.
 
-<!-- Test server download link: put it after "Download:" -->
-**Download:**
+**Download:** [server-testing.rar](https://www.mediafire.com/file/trfz3bcc16dk1j1/server-testing.rar/file)
 
 <p align="center"><img src="docs/images/h_gameplay_en.png" alt="Gameplay"></p>
 
