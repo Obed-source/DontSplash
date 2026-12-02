@@ -51,9 +51,6 @@ Download the complete server in a `.rar` with the map and every plugin set up. J
 
 <p align="center"><img src="docs/images/h_setup_en.png" alt="Arena setup"></p>
 
-<!-- Arena setup video: replace the line below with the thumbnail linking to the video -->
-*Video coming soon*
-
 `/arena create <id>` starts setup with a chat tutorial that shows you what is missing and includes interactive commands:
 
 1. Start point of level 1 (`/arena setspawn`).
