@@ -46,8 +46,7 @@ Download the complete server in a `.rar` with the map and every plugin set up. J
 
 <p align="center"><img src="docs/images/h_gameplay_en.png" alt="Gameplay"></p>
 
-<!-- Gameplay video: replace the line below with the thumbnail linking to the video -->
-*Video coming soon*
+<p align="center"><a href="https://youtu.be/TMuAI5MRT1Q"><img src="https://img.youtube.com/vi/TMuAI5MRT1Q/maxresdefault.jpg" alt="DontSplash gameplay" width="720"></a></p>
 
 <p align="center"><img src="docs/images/h_setup_en.png" alt="Arena setup"></p>
 
