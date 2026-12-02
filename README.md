@@ -1,8 +1,9 @@
 <p align="center"><img src="docs/images/banner_en.png" alt="DontSplash"></p>
 
-**DontSplash** is a water parkour minigame for Minecraft, inspired by the Roblox game DontSplash. Cross every level jumping from platform to platform without falling in the water: down below, The Pumpkin hears every splash.
+**DontSplash** is a water parkour minigame for Minecraft, inspired by the Roblox game DontSplash. Clear every level jumping from platform to platform without falling into the water. Be careful, The Pumpkin hears every splash.
 
-Runs on **Paper, Purpur and Folia, 1.21.4 to 26.x**. Nothing else is needed: Vault, PlaceholderAPI and Citizens are used when installed.
+**Paper, Purpur and Folia · 1.21.4 to 26.x**<br>
+Vault, PlaceholderAPI and Citizens are used if installed. You don't need anything else.
 
 [Full wiki](https://github.com/Obed-source/DontSplash/wiki) · [Download the latest release](https://github.com/Obed-source/DontSplash/releases/latest) · [Support Discord](https://discord.gg/Gwwqu9c4rz)
 
@@ -10,83 +11,103 @@ Runs on **Paper, Purpur and Folia, 1.21.4 to 26.x**. Nothing else is needed: Vau
 
 <p align="center"><img src="docs/images/h_how_en.png" alt="How to play"></p>
 
-- **A goal per level.** Each level ends when you reach its goal. Clear the last level and you win.
-- **Noise.** Falling in the water or swimming makes noise. Throw things to distract the monster.
-- **Tools.** You get tools that help you survive the level, like boosts, totems and more.
+- **One goal per level.** Each level ends when you reach its goal. Complete the last level and you win.
+- **Noise.** Falling into the water or swimming makes noise. Throw objects to distract the monster.
+- **Tools.** You'll get tools that help you survive each level, like boosts, totems and much more.
 
 <p align="center"><img src="docs/images/h_creature_en.png" alt="The Pumpkin"></p>
 <p align="center"><img src="docs/images/creature_en.png" alt="The Pumpkin"></p>
 
-- **It's blind**, so be careful with noise. It can stay listening to the last noise in its zone and search around it before it goes back to roaming.
-- **It gets faster every level.** The difficulty rises level after level: it gets more aggressive.
-- **Fear.** Make noise and let it come close, and terror kicks in. You'll have to calm down to keep going.
+- **It's blind,** so be careful with noise. It can stay listening to the last sound in its zone and search around it before going back to patrolling.
+- **It gets faster every level.** Its aggression rises too.
+- **Terror.** Make noise, let it come close and terror will take over you. You'll have to regain your calm to keep going.
 
 <p align="center"><img src="docs/images/h_hazards_en.png" alt="Hazards"></p>
 
 - **Fog** thick around every player.
-- **Random hazards per level**: darkness, blindness or heavy water (slow, no jumping). They come and go, and the whole match gets the same ones. Add your own with potion effects and particles.
-- **Blood clouds**: red stains and red mist at random spots. Touching one counts as being caught. More of them, and wider, on every level.
-- **Bats** burst out around the players, and now and then all of them attack at once with a screech.
-- **Lit platforms**: the true ones glow for a few seconds; the false ones look the same, but you fall in.
-- Sewer water, a dark vignette and horror music during the match, from the resource pack the plugin hosts itself.
+- **Random hazards per level:** darkness, blindness or heavy water (slows you down and stops you from jumping). They come and go, and every player in the match gets the same effects. Add your own with potion effects and particles.
+- **Blood clouds:** red stains and reddish mist at random spots. Touching them counts as being caught. More of them appear, and bigger, on every level.
+- **Bats** suddenly burst out around the players and, now and then, all of them attack at once with a screech.
+- **Platforms:** The true ones glow for a few seconds. The false ones hide a deadly trap under your feet.
+- Water texture, Gloomy tint and horror music during the match, all included in the resource pack the plugin hosts itself.
 
 <p align="center"><img src="docs/images/h_matches_en.png" alt="Matches"></p>
 
-- Every player can open a match: map, player limit, difficulty, public or private. Private matches get join requests the owner accepts or denies.
-- **Map x arena system**: the same arena is reused for every match that is created.
+- Every player can create a match based on a map, player limit, difficulty and public or private mode. Private matches get join requests the owner can accept or deny.
+- **Map and arena system:** the same arena is reused for every match that is created.
 - **Spectator mode** after you die.
-- Stats per player (wins, best time, streaks, levels completed, totems used and more) with leaderboards.
+- Stats per player (wins, best time, streaks, levels completed, totems used and more), with leaderboards.
 
 <p align="center"><img src="docs/images/h_try_en.png" alt="Try it yourself"></p>
 
-A complete server in a `.zip`, already set up, with the map, the plugins and everything ready to jump in and play.
+Download the complete server in a `.zip` with the map and every plugin set up. Just start it and play.
 
-<!-- Test server download link: replace the line below -->
-**Download:** *coming soon*
+<!-- Test server download link: put it after "Download:" -->
+**Download:**
 
 <p align="center"><img src="docs/images/h_gameplay_en.png" alt="Gameplay"></p>
 
 <!-- Gameplay video: replace the line below with the thumbnail linking to the video -->
-*Video coming soon.*
+*Video coming soon*
 
 <p align="center"><img src="docs/images/h_setup_en.png" alt="Arena setup"></p>
 
 <!-- Arena setup video: replace the line below with the thumbnail linking to the video -->
-*Video coming soon.*
+*Video coming soon*
 
-`/arena create <id>` starts setup with a chat tutorial that shows what is missing at each step and has clickable commands:
+`/arena create <id>` starts setup with a chat tutorial that shows you what is missing and includes interactive commands:
 
-1. Start of level 1 (`/arena setspawn`).
-2. The level zone with the wand (two corners).
-3. Where the creature waits (spawn egg).
-4. The goal (`/arena setgoal`), with a pressure plate as decoration if you like.
-5. True platforms with the **stick** and false ones with the **feather** (optional).
-6. `/arena nextlevel` for the next level, `/arena finish` to save.
+1. Start point of level 1 (`/arena setspawn`).
+2. Level zone using the wand (two corners).
+3. Spot where the creature waits (spawn egg).
+4. The goal (`/arena setgoal`), with a pressure plate as decoration if you want.
+5. True platforms with the stick and false ones with the feather (optional).
+6. `/arena nextlevel` to move on to the next level and `/arena finish` to save.
 
-`/arena edit <id>` takes you to the map to add levels or platforms. Nobody can open a match on a map while it is being edited.
+`/arena edit <id>` takes you to the map to add levels or platforms. Nobody can start a match on a map while it is being edited.
 
 <p align="center"><img src="docs/images/h_shop_en.png" alt="Shop and cosmetics"></p>
 
-- **Shop** of extras for the next match: more snowballs, feathers, totems, potion effects, items or commands you set up.
-- **Cosmetics**: particle trails (trail, helix, halo, orbit, cloud, ring, spiral), projectile trails and glow colors. Sold in-game or given by permission.
-- **Coins** of its own, or your economy through Vault. Earned by playing, winning, play time and milestones.
-- Lobby with shop and cosmetics NPCs, holograms with per-player leaderboards, sidebar, tab list, chat split between lobby and each match, and hotbar items with actions.
+- **Shop** of extras for the next match, more snowballs, feathers, totems, potion effects, items or commands you set up.
+- **Cosmetics:** particle trails (trail, helix, halo, orbit, cloud, ring and spiral), projectile trails and glow colors. They can be bought in-game or granted through permissions.
+- **Coins** of its own or your own economy through Vault. Earned by playing, winning, building up play time and reaching milestones.
+- Lobby with shop and cosmetics NPCs, holograms with individual leaderboards, sidebar, player list, chat split between the lobby and each match, and hotbar items with actions.
 
 <p align="center"><img src="docs/images/h_commands_en.png" alt="Commands"></p>
 
-| Command | What it's for |
-|---|---|
-| `/game create\|list\|join\|random\|leave\|start\|cancel\|accept\|deny\|info` | Matches (everyone) |
-| `/lobby`, `/profile`, `/cosmetics`, `/shop`, `/coins` | Players |
-| `/arena create\|edit\|setspawn\|setgoal\|nextlevel\|undo\|finish\|cancel\|list\|info\|tp\|delete` | Map setup (`dontsplash.setup`) |
-| `/ds reload\|setlobby\|setwaiting\|build\|matches\|end\|hologram\|npc\|coins` | Admin (`dontsplash.admin`) |
+```
+Players (dontsplash.play)
+/game create | list | join <owner> | random | leave | start | cancel | accept | deny | info
+/lobby   /profile   /cosmetics   /shop   /coins
 
-Every command and permission: [wiki](https://github.com/Obed-source/DontSplash/wiki/Commands-and-permissions). PlaceholderAPI placeholders under `%dontsplash_...%`: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeholders).
+Arena setup (dontsplash.setup)
+/arena create | edit | setspawn | setgoal | nextlevel | undo | finish | cancel
+       list | info | tp | delete | name | description | icon | toggle
+
+Admin (dontsplash.admin)
+/ds reload | setlobby | setwaiting | build | matches | end | hologram | npc | coins
+```
+
+Every command and permission: [wiki](https://github.com/Obed-source/DontSplash/wiki/Commands-and-permissions).
+
+<p align="center"><img src="docs/images/h_placeholders_en.png" alt="Placeholders"></p>
+
+With PlaceholderAPI: **`%dontsplash_<name>%`**
+
+```
+%dontsplash_coins%   %dontsplash_stat_wins%   %dontsplash_stat_best_time_formatted%
+%dontsplash_top_wins_1_name%   %dontsplash_top_wins_1_value%
+%dontsplash_match_map%   %dontsplash_match_alive%   %dontsplash_player_level%
+```
+
+Every placeholder: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeholders).
 
 <p align="center"><img src="docs/images/h_support_en.png" alt="Support"></p>
 
-- Questions and bug reports on [Discord](https://discord.gg/Gwwqu9c4rz).
-- Languages included: English and Spanish. Copy `lang/en.yml` to translate it into another one.
-- Enjoying DontSplash? You can buy me a coffee on [PayPal](https://paypal.me/obedmontano).
+For questions and bug reports, visit our [Discord](https://discord.gg/Gwwqu9c4rz).
+Source code on [GitHub](https://github.com/Obed-source/DontSplash) · Full guide in the [wiki](https://github.com/Obed-source/DontSplash/wiki)<br>
+Languages included: English and Spanish. Copy a language file to translate it.
+
+<sub>Enjoying DontSplash? [Buy me a coffee](https://paypal.me/obedmontano)</sub>
 
 Author: **Obed-Source**.
