@@ -120,7 +120,7 @@ public final class HotbarItems {
     public void giveSetup(Player p) {
         ConfigurationSection s = plugin.settings().items.get().getConfigurationSection("setup");
         if (s == null) return;
-        for (String id : List.of("wand", "plates")) {
+        for (String id : List.of("wand", "plates", "true-platforms", "false-platforms")) {
             ConfigurationSection i = s.getConfigurationSection(id);
             if (i == null) continue;
             put(p.getInventory(), i.getInt("slot", 0), Items.tag(Items.build(i, null), SETUP + ":" + id));

@@ -3,6 +3,10 @@ package io.github.obedsource.dontsplash.arena;
 import org.bukkit.Location;
 import org.bukkit.World;
 
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 /**
  * One level of an arena: a creature hearing zone (x/z rectangle, any height), where the level
  * starts, where it ends (the goal, which is also the next level's start) and where its creature
@@ -17,6 +21,10 @@ public final class Level {
     private Location creatureSpawn;
     private String creatureType = "cascaron";
     private boolean push;
+    /** True platforms in the order they were picked (that order is the lighting order). */
+    private final List<Platform> truePlatforms = new CopyOnWriteArrayList<>();
+    private final List<Platform> falsePlatforms = new CopyOnWriteArrayList<>();
+    private int nextPlatformId = 1;
 
     public Level(int number) {
         this.number = number;
@@ -96,6 +104,52 @@ public final class Level {
 
     public void push(boolean on) {
         this.push = on;
+    }
+
+    // ================================================================== platforms
+
+    public List<Platform> truePlatforms() {
+        return Collections.unmodifiableList(truePlatforms);
+    }
+
+    public List<Platform> falsePlatforms() {
+        return Collections.unmodifiableList(falsePlatforms);
+    }
+
+    /** A level with platforms: its true ones light up, and its runners get darkness instead of the hazards. */
+    public boolean hasPlatforms() {
+        return !truePlatforms.isEmpty() || !falsePlatforms.isEmpty();
+    }
+
+    /** The platform that has this block, or null. */
+    public Platform platformAt(String world, int x, int y, int z) {
+        for (Platform p : truePlatforms) if (p.world().equals(world) && p.contains(x, y, z)) return p;
+        for (Platform p : falsePlatforms) if (p.world().equals(world) && p.contains(x, y, z)) return p;
+        return null;
+    }
+
+    /** A fresh platform id, unique in the level. */
+    public int nextPlatformId() {
+        return nextPlatformId++;
+    }
+
+    /** Next id that would be handed out (kept in the arena file). */
+    public int peekNextPlatformId() {
+        return nextPlatformId;
+    }
+
+    public void addPlatform(Platform p) {
+        (p.kind() == Platform.Kind.TRUE ? truePlatforms : falsePlatforms).add(p);
+        nextPlatformId = Math.max(nextPlatformId, p.id() + 1);
+    }
+
+    public boolean removePlatform(Platform p) {
+        return truePlatforms.remove(p) || falsePlatforms.remove(p);
+    }
+
+    /** Lighting position of a true platform, 1 = first. Removing one renumbers the ones after it. */
+    public int order(Platform p) {
+        return truePlatforms.indexOf(p) + 1;
     }
 
     /** Everything a level needs to be playable. */

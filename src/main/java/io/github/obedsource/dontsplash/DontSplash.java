@@ -69,6 +69,7 @@ public final class DontSplash extends JavaPlugin {
     private CreatureRegistry creatures;
     private Cascarones cascarones;
     private ResourcePack pack;
+    private io.github.obedsource.dontsplash.arena.FalsePlatforms falsePlatforms;
     private ScreamerMask masks;
     private io.github.obedsource.dontsplash.game.FogBanks fogs;
     private io.github.obedsource.dontsplash.game.Ambience ambience;
@@ -89,6 +90,7 @@ public final class DontSplash extends JavaPlugin {
         placeholders = new Placeholders(this);
         visibility = new Visibility(this);
         arenas = new ArenaManager(this);
+        falsePlatforms = new io.github.obedsource.dontsplash.arena.FalsePlatforms(this);
         matches = new MatchManager(this);
         lobby = new LobbyService(this);
         items = new HotbarItems(this);
@@ -140,10 +142,12 @@ public final class DontSplash extends JavaPlugin {
         }, 2L);
         // worlds load after plugins on a fresh start: apply the world rules once everything is up
         Sched.globalLater(worldRules::apply, 1L);
+        // false platforms: emptied blocks and their displays (the arena worlds are loaded by then)
+        Sched.globalLater(falsePlatforms::applyAll, 2L);
 
         getServer().getMessenger().registerOutgoingPluginChannel(this, Actions.BUNGEE_CHANNEL);
-        for (Listener l : new Listener[]{new ConnectionListener(this), pack, protection, new GameListener(this), new ChatListener(this),
-                setup, worldRules, menus, cosmetics, masks, ambience, displays, dimensions}) {
+        for (Listener l : new Listener[]{new ConnectionListener(this), pack, new io.github.obedsource.dontsplash.game.MusicLoop(() -> settings.music, this::inMatch), protection, new GameListener(this), new ChatListener(this),
+                setup, worldRules, menus, cosmetics, masks, ambience, displays, dimensions, falsePlatforms}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
         command("game", new GameCommand(this));
@@ -224,6 +228,7 @@ public final class DontSplash extends JavaPlugin {
         if (sidebar != null) for (Player p : Bukkit.getOnlinePlayers()) sidebar.remove(p);
         if (stats != null) stats.close();
         if (cascarones != null) cascarones.shutdown();
+        if (falsePlatforms != null) falsePlatforms.shutdown();
         if (pack != null) pack.stop();
     }
 
@@ -232,6 +237,12 @@ public final class DontSplash extends JavaPlugin {
         settings = new Settings(this);
         groups = new Groups(settings.tablist.section("groups"));
         arenas.load();
+        // arenas open in setup stay locked (and keep their real blocks) after being read again
+        for (io.github.obedsource.dontsplash.setup.SetupSession s : setup.all()) {
+            io.github.obedsource.dontsplash.arena.Arena a = arenas.get(s.arena().id());
+            if (a != null) a.editing(true);
+        }
+        falsePlatforms.applyAll();
         items.load();
         cosmetics.load();
         tab.load();
@@ -323,6 +334,19 @@ public final class DontSplash extends JavaPlugin {
 
     public ResourcePack pack() {
         return pack;
+    }
+
+    public io.github.obedsource.dontsplash.arena.FalsePlatforms falsePlatforms() {
+        return falsePlatforms;
+    }
+
+    /** Inside a started match (running or spectating): where the horror music plays. */
+    private boolean inMatch(Player p) {
+        var s = sessions == null ? null : sessions.get(p.getUniqueId());
+        if (s == null) return false;
+        var st = s.state();
+        return st == io.github.obedsource.dontsplash.api.PlayerState.PLAYING
+                || st == io.github.obedsource.dontsplash.api.PlayerState.SPECTATING;
     }
 
     public io.github.obedsource.dontsplash.game.FogBanks fogs() {

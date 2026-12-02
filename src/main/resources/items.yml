@@ -171,3 +171,19 @@ setup:
     lore:
       - "&7Right click a block to place this level's creature."
       - "&7It stays still: it only shows where it waits."
+  true-platforms:
+    slot: 7
+    material: STICK
+    name: "&a&lTrue platforms"
+    lore:
+      - "&7Right click a platform: it becomes the next"
+      - "&7true one (they light up in this order)."
+      - "&7Right click it again: removed."
+  false-platforms:
+    slot: 8
+    material: FEATHER
+    name: "&c&lFalse platforms"
+    lore:
+      - "&7Right click a platform: it keeps its look"
+      - "&7but holds nobody (they fall into the water)."
+      - "&7Right click it again: removed."

@@ -9,10 +9,8 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Ravager;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 
 import java.util.Collection;
@@ -53,6 +51,9 @@ public final class Cascaron {
     private int lastEval = Integer.MIN_VALUE;
     private int interval = 1;
     private int age;
+    // diagnostics
+    final AtomicInteger evaluations = new AtomicInteger();
+    private int applied, lastLod = -1;
 
     // ---- movement (read and written by the walker)
     private final CascaronWalker walker;
@@ -78,6 +79,9 @@ public final class Cascaron {
     private volatile Set<UUID> viewers;
     /** The carrier whose scheduler is ticking this creature. */
     LivingEntity scheduledFor;
+    /** Wall time of the last tick (or spawn); the watchdog rebuilds creatures that stopped ticking. */
+    volatile long lastTick = System.currentTimeMillis();
+    volatile boolean respawnPending;
 
     Cascaron(Cascarones manager, CascaronRig rig, CascaronBehavior brain, Location at,
              double walkSpeed, double acceleration, boolean waterOnly) {
@@ -301,6 +305,19 @@ public final class Cascaron {
         return displays.count();
     }
 
+    /** One line with the state of the pipeline, for /ds creatures and /ds spawncreature. */
+    public String debug(Player viewer) {
+        int[] seen = {0, 0};
+        if (viewer != null) displays.forEach(en -> {
+            seen[1]++;
+            if (viewer.canSee(en)) seen[0]++;
+        });
+        return "age=" + age + " frame=" + frame.get() + " lod=" + lastLod + " evals=" + evaluations.get() + " applied=" + applied
+                + " parts=" + displays.count() + "/" + rig.parts() + " attach=" + String.format("%.2f", attach())
+                + " " + displays.sample() + (viewer != null ? " youSee=" + seen[0] + "/" + seen[1] : "")
+                + " carrierSeen=" + (viewer != null && carrier != null && viewer.canSee(carrier));
+    }
+
     /** Body parts the model has. For diagnostics. */
     public int partCount() {
         return rig.parts();
@@ -318,6 +335,35 @@ public final class Cascaron {
     private void forEachEntity(Consumer<Entity> c) {
         if (carrier != null && carrier.isValid()) c.accept(carrier);
         displays.forEach(c);
+    }
+
+    /**
+     * Measures how high the displays ride above the carrier feet. A reading of 0 comes from a
+     * carrier spawned in a chunk nobody had loaded yet (riders not placed): ignored, tried later.
+     */
+    private boolean calibrate() {
+        double m = displays.measureAttach(carrier);
+        if (Double.isNaN(m) || m < 0.05) return false;
+        if (Double.isNaN(attachY) || Math.abs(m - attachY) > 0.02) {
+            attachY = m;
+            pose.staged.forceFull = true;
+        }
+        return true;
+    }
+
+    /**
+     * Paper ignores showEntity for an entity that is not valid yet, which is the case when a level
+     * creature spawns in a chunk no player has loaded (everyone still in the waiting room). So the
+     * players of its match who still cannot see it are shown it again once it is in the world.
+     */
+    private void showToMissingViewers() {
+        Set<UUID> v = viewers;
+        if (v == null || !isSpawned()) return;
+        for (UUID u : v) {
+            Player p = Bukkit.getPlayer(u);
+            if (p == null || p.getWorld() != carrier.getWorld() || p.canSee(carrier)) continue;
+            forEachEntity(en -> p.showEntity(manager.plugin, en));
+        }
     }
 
     private void showToViewers() {
@@ -373,6 +419,7 @@ public final class Cascaron {
         y = at.getY();
         z = at.getZ();
         vx = vy = vz = 0;
+        lastTick = System.currentTimeMillis();
         displays.spawn(carrier, tag, id.toString());
         manager.index(this, carrier);
         showToViewers();
@@ -389,7 +436,11 @@ public final class Cascaron {
     /** Rebuilds it where it was once that chunk is loaded. */
     boolean respawn() {
         if (removed) return true;
-        if (isSpawned()) return true;
+        if (isSpawned()) {
+            lastTick = System.currentTimeMillis();
+            manager.schedule(this);
+            return true;
+        }
         if (carrier != null) despawn();
         World w = home.getWorld();
         if (w == null) {
@@ -418,6 +469,7 @@ public final class Cascaron {
     /** One tick on the carrier's region thread: brain, walk, pose. */
     void tick() {
         if (removed || !isSpawned()) return;
+        lastTick = System.currentTimeMillis();
         age++;
         if (age % 20 == 0 && !displays.valid()) {
             displays.remove();
@@ -426,17 +478,11 @@ public final class Cascaron {
             pose.staged.forceFull = true;
         } else if (age % 40 == 0) {
             displays.remount(carrier);
+            calibrate();
         }
         if ((age & 7) == 0) displays.resetRotation();
-        if (calibrateIn > 0 && --calibrateIn == 0) {
-            double m = displays.measureAttach(carrier);
-            if (!Double.isNaN(m)) {
-                attachY = m;
-                pose.staged.forceFull = true;
-            } else {
-                calibrateIn = 5;
-            }
-        }
+        if (calibrateIn > 0 && --calibrateIn == 0 && !calibrate()) calibrateIn = 5;
+        if (age % 20 == 1) showToMissingViewers();
 
         if (brain != null) brain.onTick(this);
         else stay();
@@ -448,6 +494,7 @@ public final class Cascaron {
         if (frame.get() == READY) applyFrame();
         if (frame.get() != IDLE) return;
         int every = lodInterval();
+        lastLod = every;
         if (every <= 0) return;
         if (lastEval != Integer.MIN_VALUE && age - lastEval < every) return;
         interval = every;
@@ -515,6 +562,7 @@ public final class Cascaron {
         pose.back = front;
         front = done;
         if (isSpawned()) displays.apply(front, pose.dirty, interval + 1);
+        applied++;
         frame.set(IDLE);
     }
 
@@ -525,16 +573,6 @@ public final class Cascaron {
 
     // ================================================================== events (from Cascarones)
 
-    /** Something hit the carrier (the damage itself is always cancelled: it cannot be hurt). */
-    void hitBy(Entity damager) {
-        Entity attacker = damager;
-        if (attacker instanceof Projectile p) {
-            ProjectileSource src = p.getShooter();
-            if (src instanceof Entity se) attacker = se;
-        }
-        if (owns(attacker) || brain == null) return;
-        brain.onHit(this, attacker);
-    }
 
     void clicked(Player p) {
         if (brain != null) brain.onClick(this, p);

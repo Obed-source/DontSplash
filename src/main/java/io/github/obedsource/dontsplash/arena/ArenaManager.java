@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -76,6 +77,7 @@ public final class ArenaManager {
                 l.creatureSpawn(loc(w, s.getString("creature.location")));
                 l.creatureType(s.getString("creature.type", "cascaron"));
                 l.push(s.getBoolean("push", false));
+                readPlatforms(id, l, s.getConfigurationSection("platforms"), worldName);
                 a.mutableLevels().add(l);
             }
         }
@@ -105,6 +107,7 @@ public final class ArenaManager {
             y.set(p + ".creature.type", l.creatureType());
             y.set(p + ".creature.location", str(l.creatureSpawn()));
             y.set(p + ".push", l.push());
+            writePlatforms(y, p + ".platforms", l, world);
         }
         try {
             folder.mkdirs();
@@ -113,6 +116,111 @@ public final class ArenaManager {
             plugin.getLogger().severe("Could not save arena " + a.id() + ": " + ex.getMessage());
         }
         arenas.put(a.id(), a);
+    }
+
+    // ================================================================== platforms
+
+    /**
+     * levels.N.platforms: world, next-id, then the true list (in lighting order) and the false
+     * list. Every platform keeps its id and its blocks ("x,y,z x,y,z ..."); false ones also the
+     * original block data of each block and whether they became water or air.
+     */
+    private void writePlatforms(YamlConfiguration y, String path, Level l, String world) {
+        if (!l.hasPlatforms()) return;
+        y.set(path + ".world", world);
+        y.set(path + ".next-id", l.peekNextPlatformId());
+        List<Map<String, Object>> trues = new ArrayList<>();
+        for (Platform pl : l.truePlatforms()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", pl.id());
+            m.put("order", l.order(pl));
+            m.put("world", pl.world());
+            m.put("blocks", pl.blocksString());
+            trues.add(m);
+        }
+        List<Map<String, Object>> falses = new ArrayList<>();
+        for (Platform pl : l.falsePlatforms()) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", pl.id());
+            m.put("world", pl.world());
+            m.put("blocks", pl.blocksString());
+            m.put("fill", pl.water() ? "water" : "air");
+            List<String> data = new ArrayList<>();
+            for (int i = 0; i < pl.size(); i++) data.add(pl.original(i));
+            m.put("original", data);
+            falses.add(m);
+        }
+        y.set(path + ".true", trues);
+        y.set(path + ".false", falses);
+    }
+
+    private void readPlatforms(String arena, Level l, ConfigurationSection s, String arenaWorld) {
+        if (s == null) return;
+        String world = s.getString("world", arenaWorld);
+        List<Map<?, ?>> trues = new ArrayList<>(s.getMapList("true"));
+        trues.sort((a, b) -> Integer.compare(intOf(a.get("order"), 0), intOf(b.get("order"), 0)));
+        for (Map<?, ?> m : trues) {
+            Platform p = platform(arena, m, Platform.Kind.TRUE, world);
+            if (p != null) l.addPlatform(p);
+        }
+        for (Map<?, ?> m : s.getMapList("false")) {
+            Platform p = platform(arena, m, Platform.Kind.FALSE, world);
+            if (p != null) l.addPlatform(p);
+        }
+        int next = s.getInt("next-id", 1);
+        while (l.peekNextPlatformId() < next) l.nextPlatformId();
+    }
+
+    private Platform platform(String arena, Map<?, ?> m, Platform.Kind kind, String world) {
+        try {
+            int[][] b = Platform.parseBlocks(String.valueOf(m.get("blocks")));
+            if (b[0].length == 0) return null;
+            String w = m.get("world") != null ? String.valueOf(m.get("world")) : world;
+            String[] original = null;
+            if (kind == Platform.Kind.FALSE) {
+                Object o = m.get("original");
+                if (!(o instanceof List<?> list) || list.size() != b[0].length) {
+                    plugin.getLogger().severe("Arena " + arena + ": a false platform lost its original blocks and was skipped");
+                    return null;
+                }
+                original = new String[list.size()];
+                for (int i = 0; i < original.length; i++) original[i] = String.valueOf(list.get(i));
+            }
+            return new Platform(intOf(m.get("id"), 0), kind, w, b[0], b[1], b[2], original,
+                    "water".equals(String.valueOf(m.get("fill"))));
+        } catch (RuntimeException ex) {
+            plugin.getLogger().severe("Arena " + arena + ": a broken platform was skipped (" + ex.getMessage() + ")");
+            return null;
+        }
+    }
+
+    private static int intOf(Object o, int def) {
+        if (o instanceof Number n) return n.intValue();
+        try {
+            return o == null ? def : Integer.parseInt(String.valueOf(o));
+        } catch (NumberFormatException ex) {
+            return def;
+        }
+    }
+
+    /** Reads one arena again from its file (setup cancelled: the in-memory edits are dropped). */
+    public Arena reload(String id) {
+        String key = id.toLowerCase(Locale.ROOT);
+        File f = new File(folder, key + ".yml");
+        if (!f.exists()) {
+            arenas.remove(key);
+            return null;
+        }
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(f);
+        } catch (IOException | InvalidConfigurationException ex) {
+            plugin.getLogger().severe("Arena file " + f.getName() + " is broken: " + ex.getMessage());
+            return arenas.get(key);
+        }
+        Arena a = read(key, y);
+        arenas.put(key, a);
+        return a;
     }
 
     public boolean delete(String id) {

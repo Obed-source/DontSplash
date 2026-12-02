@@ -5,6 +5,7 @@ import io.github.obedsource.dontsplash.api.PlayerState;
 import io.github.obedsource.dontsplash.api.event.ArenaSaveEvent;
 import io.github.obedsource.dontsplash.arena.Arena;
 import io.github.obedsource.dontsplash.arena.Level;
+import io.github.obedsource.dontsplash.arena.Platform;
 import io.github.obedsource.dontsplash.config.Lang;
 import io.github.obedsource.dontsplash.creature.CreatureType;
 import io.github.obedsource.dontsplash.items.HotbarItems;
@@ -54,6 +55,12 @@ public final class SetupManager implements Listener {
     private static final Particle.DustOptions OLD = new Particle.DustOptions(Color.fromRGB(0x60, 0x60, 0x80), 1.0f);
     private static final Particle.DustOptions GOAL = new Particle.DustOptions(Color.fromRGB(0x3c, 0xff, 0x6a), 1.6f);
     private static final Particle.DustOptions START = new Particle.DustOptions(Color.fromRGB(0xff, 0x55, 0xe0), 1.6f);
+    private static final Particle.DustOptions TRUE_PLATFORM = new Particle.DustOptions(Color.fromRGB(0x3c, 0xff, 0x6a), 0.9f);
+    private static final Particle.DustOptions FALSE_PLATFORM = new Particle.DustOptions(Color.fromRGB(0xff, 0x3a, 0x3a), 0.9f);
+    private static final Particle.DustOptions TRUE_FLASH = new Particle.DustOptions(Color.fromRGB(0x3c, 0xff, 0x6a), 1.6f);
+    private static final Particle.DustOptions FALSE_FLASH = new Particle.DustOptions(Color.fromRGB(0xff, 0x3a, 0x3a), 1.6f);
+    private static final Particle.DustOptions REMOVED_FLASH = new Particle.DustOptions(Color.fromRGB(0x9a, 0x9a, 0x9a), 1.6f);
+    private static final Particle.DustOptions ERROR_FLASH = new Particle.DustOptions(Color.fromRGB(0xff, 0xa0, 0x00), 1.6f);
 
     private final DontSplash plugin;
     private final Map<UUID, SetupSession> sessions = new ConcurrentHashMap<>();
@@ -103,6 +110,13 @@ public final class SetupManager implements Listener {
                 return;
             }
         }
+        // editing puts the false platforms back as real blocks: never while a match uses the map
+        for (io.github.obedsource.dontsplash.game.Match m : plugin.matches().all()) {
+            if (m.arena().id().equalsIgnoreCase(key)) {
+                Fx.msg(p, "setup.arena-busy", "arena", key);
+                return;
+            }
+        }
         Arena existing = plugin.arenas().get(key);
         Arena arena;
         if (edit) {
@@ -120,6 +134,9 @@ public final class SetupManager implements Listener {
         }
         SetupSession s = new SetupSession(p.getUniqueId(), arena, edit);
         sessions.put(p.getUniqueId(), s);
+        arena.editing(true);
+        // the false platforms become their real blocks again while the map is edited
+        if (edit) plugin.falsePlatforms().restore(arena);
         ses.state(PlayerState.SETUP);
         ses.setup(s);
         s.current(newLevel(arena));
@@ -129,6 +146,11 @@ public final class SetupManager implements Listener {
             plugin.visibility().refresh(p);
             // existing levels: show their creatures
             for (Level l : arena.levels()) showPreview(p, s, l);
+            // editing: straight to the arena, at the start of its first level
+            Location spawn = edit ? arena.spawn() : null;
+            if (spawn != null && spawn.getWorld() != null) {
+                Sched.teleport(p, spawn).thenRun(() -> plugin.worldRules().refreshSaving());
+            }
         });
         plugin.worldRules().refreshSaving();
         s.markers = Sched.entityTimer(p, t -> markers(p, s), 10L, 10L);
@@ -150,15 +172,28 @@ public final class SetupManager implements Listener {
         SetupSession s = sessions.remove(p.getUniqueId());
         if (s == null) return;
         close(p, s);
-        if (s.editing()) plugin.arenas().load();     // throws away unsaved changes to the edited arena
+        discard(s);
         Fx.msg(p, "setup.cancelled");
         plugin.lobby().send(p, false);
     }
 
-    /** The player left the server while building. */
+    /** The player left the server while building: same as cancelling. */
     public void quit(Player p) {
         SetupSession s = sessions.remove(p.getUniqueId());
-        if (s != null) close(p, s);
+        if (s == null) return;
+        close(p, s);
+        discard(s);
+    }
+
+    /**
+     * Throws away the unsaved changes of an edited arena (it is read again from its file) and
+     * processes its saved false platforms again. A new arena that was never saved just goes.
+     */
+    private void discard(SetupSession s) {
+        s.arena().editing(false);
+        if (!s.editing()) return;
+        Arena saved = plugin.arenas().reload(s.arena().id());
+        if (saved != null) plugin.falsePlatforms().apply(saved);
     }
 
     private void close(Player p, SetupSession s) {
@@ -276,7 +311,10 @@ public final class SetupManager implements Listener {
             if (!empty) s.arena().mutableLevels().remove(l);
             return;
         }
+        s.arena().editing(false);
         plugin.arenas().save(s.arena());
+        // the false platforms lose their blocks and keep their look
+        plugin.falsePlatforms().apply(s.arena());
         plugin.worldRules().apply();
         World w = s.arena().spawn() == null ? null : s.arena().spawn().getWorld();
         if (w != null) Sched.global(w::save);
@@ -313,16 +351,187 @@ public final class SetupManager implements Listener {
             ev.setCancelled(true);
             if (b == null || ev.getAction() != Action.RIGHT_CLICK_BLOCK) return;
             placeCreature(p, s, tool.substring(4), b);
+        } else if (tool.equals(TRUE_TOOL) || tool.equals(FALSE_TOOL)) {
+            ev.setCancelled(true);
+            if (b == null || ev.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+            platform(p, s, b, tool.equals(TRUE_TOOL) ? Platform.Kind.TRUE : Platform.Kind.FALSE);
         }
     }
 
-    /** Creative players break blocks with left clicks: the wand must not. */
+    /** Creative players break blocks with left clicks: the setup tools must not. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent ev) {
         SetupSession s = sessions.get(ev.getPlayer().getUniqueId());
         if (s == null) return;
         String tag = Items.tagOf(ev.getPlayer().getInventory().getItemInMainHand());
-        if (tag != null && tag.equals(HotbarItems.SETUP + ":wand")) ev.setCancelled(true);
+        if (tag == null) return;
+        if (tag.equals(HotbarItems.SETUP + ":wand") || tag.equals(HotbarItems.SETUP + ":" + TRUE_TOOL)
+                || tag.equals(HotbarItems.SETUP + ":" + FALSE_TOOL)) {
+            ev.setCancelled(true);
+        }
+    }
+
+    // ================================================================== platforms
+
+    /** Item ids (items.yml setup.*) of the stick (true platforms) and the feather (false ones). */
+    public static final String TRUE_TOOL = "true-platforms", FALSE_TOOL = "false-platforms";
+
+    /**
+     * One right click: the whole platform under the click is found and registered (true ones get
+     * the next lighting number), or, when it is already registered with this same tool, removed
+     * (true ones after it move up a number). Every outcome gets a message and a short flash.
+     */
+    private void platform(Player p, SetupSession s, Block b, Platform.Kind kind) {
+        Level l = levelAt(s, b);
+        if (l == null) {
+            fail(p, "setup.platform-no-zone");
+            return;
+        }
+        Location arenaSpawn = s.arena().spawn();
+        if (arenaSpawn != null && arenaSpawn.getWorld() != null && arenaSpawn.getWorld() != b.getWorld()) {
+            fail(p, "setup.platform-wrong-world", "world", arenaSpawn.getWorld().getName());
+            return;
+        }
+        String world = b.getWorld().getName();
+        Platform existing = platformAt(s, world, b.getX(), b.getY(), b.getZ());
+        if (existing != null) {
+            Level owner = levelOf(s, existing);
+            if (existing.kind() != kind) {
+                fail(p, existing.kind() == Platform.Kind.TRUE ? "setup.platform-is-true" : "setup.platform-is-false",
+                        "number", owner == null ? "?" : owner.order(existing));
+                flash(p, existing, ERROR_FLASH);
+                return;
+            }
+            int number = owner == null ? 0 : owner.order(existing);
+            if (owner != null) owner.removePlatform(existing);
+            flash(p, existing, REMOVED_FLASH);
+            p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.7f);
+            if (kind == Platform.Kind.TRUE) {
+                Fx.msg(p, "setup.platform-true-removed", "number", number, "level", owner == null ? "?" : owner.number(),
+                        "count", owner == null ? 0 : owner.truePlatforms().size());
+            } else {
+                Fx.msg(p, "setup.platform-false-removed", "level", owner == null ? "?" : owner.number());
+            }
+            return;
+        }
+
+        var cfg = plugin.settings().platforms;
+        PlatformScanner.Result r = PlatformScanner.scan(b, l, cfg.maxRadius(), cfg.maxBlocks());
+        switch (r.status()) {
+            case INVALID_START -> {
+                fail(p, "setup.platform-invalid", "block", b.getType().name().toLowerCase(Locale.ROOT));
+                return;
+            }
+            case OUT_OF_ZONE -> {
+                fail(p, "setup.platform-no-zone");
+                return;
+            }
+            case TOO_WIDE -> {
+                fail(p, "setup.platform-too-wide", "radius", cfg.maxRadius());
+                return;
+            }
+            case TOO_MANY -> {
+                fail(p, "setup.platform-too-many", "max", cfg.maxBlocks());
+                return;
+            }
+            default -> {
+            }
+        }
+        // no block may belong to another platform (of any level)
+        for (int i = 0; i < r.size(); i++) {
+            Platform other = platformAt(s, world, r.x()[i], r.y()[i], r.z()[i]);
+            if (other != null) {
+                fail(p, "setup.platform-overlap");
+                flash(p, other, ERROR_FLASH);
+                return;
+            }
+        }
+        String[] original = null;
+        boolean water = false;
+        if (kind == Platform.Kind.FALSE) {
+            original = new String[r.size()];
+            for (int i = 0; i < r.size(); i++) {
+                original[i] = b.getWorld().getBlockAt(r.x()[i], r.y()[i], r.z()[i]).getBlockData().getAsString();
+            }
+            water = besideWater(b.getWorld(), r);
+        }
+        Platform pl = new Platform(l.nextPlatformId(), kind, world, r.x(), r.y(), r.z(), original, water);
+        l.addPlatform(pl);
+        if (kind == Platform.Kind.TRUE) {
+            flash(p, pl, TRUE_FLASH);
+            p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 0.5f + 0.1f * Math.min(15, l.order(pl)));
+            Fx.msg(p, "setup.platform-true-added", "number", l.order(pl), "blocks", r.size(), "level", l.number());
+        } else {
+            flash(p, pl, FALSE_FLASH);
+            p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
+            Fx.msg(p, "setup.platform-false-added", "blocks", r.size(), "level", l.number(),
+                    "fill", lang().format(water ? "setup.platform-fill-water" : "setup.platform-fill-air"));
+        }
+    }
+
+    /** The level whose zone holds the block: the open one first, then the finished ones. */
+    private static Level levelAt(SetupSession s, Block b) {
+        Location c = b.getLocation().add(0.5, 0, 0.5);
+        Level cur = s.current();
+        if (cur != null && cur.inZone(c)) return cur;
+        for (Level l : s.arena().levels()) if (l.inZone(c)) return l;
+        return null;
+    }
+
+    private static Platform platformAt(SetupSession s, String world, int x, int y, int z) {
+        Level cur = s.current();
+        if (cur != null) {
+            Platform p = cur.platformAt(world, x, y, z);
+            if (p != null) return p;
+        }
+        for (Level l : s.arena().levels()) {
+            Platform p = l.platformAt(world, x, y, z);
+            if (p != null) return p;
+        }
+        return null;
+    }
+
+    private static Level levelOf(SetupSession s, Platform p) {
+        Level cur = s.current();
+        if (cur != null && (cur.truePlatforms().contains(p) || cur.falsePlatforms().contains(p))) return cur;
+        for (Level l : s.arena().levels()) if (l.truePlatforms().contains(p) || l.falsePlatforms().contains(p)) return l;
+        return null;
+    }
+
+    /** A platform at the pool's surface: its blocks become water, so whoever steps on it falls into the pool. */
+    private static boolean besideWater(World w, PlatformScanner.Result r) {
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < r.size(); i++) {
+            for (int[] d : dirs) {
+                Block n = w.getBlockAt(r.x()[i] + d[0], r.y()[i], r.z()[i] + d[1]);
+                if (n.getType() == Material.WATER
+                        || (n.getBlockData() instanceof org.bukkit.block.data.Waterlogged wl && wl.isWaterlogged())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void fail(Player p, String key, Object... args) {
+        Fx.msg(p, key, args);
+        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.8f, 0.6f);
+    }
+
+    /** Outlines every block of a platform for about 3 seconds (only the editor sees it). */
+    private void flash(Player p, Platform pl, Particle.DustOptions dust) {
+        int[] left = {6};
+        Sched.entityTimer(p, t -> {
+            if (!p.isOnline() || left[0]-- <= 0) {
+                t.cancel();
+                return;
+            }
+            Location at = new Location(p.getWorld(), 0, 0, 0);
+            for (int i = 0; i < pl.size(); i++) {
+                at.set(pl.x(i) + 0.5, pl.y(i) + 1.1, pl.z(i) + 0.5);
+                p.spawnParticle(Particle.DUST, at, 2, 0.25, 0.02, 0.25, 0, dust);
+            }
+        }, 1L, 10L);
     }
 
     /** @param forceB null = alternate A/B with each left click; FALSE = right click always sets B */
@@ -401,14 +610,35 @@ public final class SetupManager implements Listener {
         for (Level l : s.arena().levels()) {
             if (l.world() == w) outline(p, l, OLD, l.start() != null ? l.start().getY() : p.getLocation().getY(), 2.0);
             marker(p, l.goal(), GOAL);
+            platformMarks(p, l);
         }
         if (cur == null) return;
+        platformMarks(p, cur);
         double y = s.cornerA != null ? s.cornerA.getY() + 1.1 : p.getLocation().getY();
         if (cur.hasZone()) outline(p, cur, ZONE, y, 0.7);
         if (s.cornerA != null && s.cornerA.getWorld() == w) column(p, s.cornerA, CORNER);
         if (s.cornerB != null && s.cornerB.getWorld() == w) column(p, s.cornerB, CORNER);
         marker(p, cur.start(), START);
         marker(p, cur.goal(), GOAL);
+    }
+
+    /** Registered platforms near the editor: a green dot per block on true ones, red on false ones. */
+    private static void platformMarks(Player p, Level l) {
+        if (!l.hasPlatforms()) return;
+        String world = p.getWorld().getName();
+        Location me = p.getLocation(), at = new Location(p.getWorld(), 0, 0, 0);
+        for (Platform pl : l.truePlatforms()) platformDots(p, pl, world, me, at, TRUE_PLATFORM);
+        for (Platform pl : l.falsePlatforms()) platformDots(p, pl, world, me, at, FALSE_PLATFORM);
+    }
+
+    private static void platformDots(Player p, Platform pl, String world, Location me, Location at, Particle.DustOptions dust) {
+        if (!pl.world().equals(world)) return;
+        for (int i = 0; i < pl.size(); i++) {
+            double dx = pl.x(i) + 0.5 - me.getX(), dz = pl.z(i) + 0.5 - me.getZ();
+            if (dx * dx + dz * dz > 40 * 40) return;      // the whole platform is far: skip it
+            at.set(pl.x(i) + 0.5, pl.y(i) + 1.05, pl.z(i) + 0.5);
+            p.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, dust);
+        }
     }
 
     private void outline(Player p, Level l, Particle.DustOptions dust, double y, double step) {

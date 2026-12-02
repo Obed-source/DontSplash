@@ -42,7 +42,7 @@ public final class Settings {
 
     // ---------------------------------------------------------------- game.yml
     public final int hearts;
-    public final double gameVoidY, goalRadius;
+    public final double gameVoidY, goalRadius, goalPassRadius;
     public final int goalCooldownSeconds;
     public final double featherForward, featherUpward;
     public final int featherCooldown;
@@ -55,6 +55,32 @@ public final class Settings {
     public final CreatureSettings creature;
     public final io.github.obedsource.dontsplash.game.Hazards hazards;
     public final io.github.obedsource.dontsplash.game.Ambience.Spec ambience;
+    /** null = no bats. */
+    public final io.github.obedsource.dontsplash.game.Bats.Spec bats;
+    public final PlatformSettings platforms;
+    public final BatAttackSettings batAttack;
+    public final FearSettings fear;
+    public final io.github.obedsource.dontsplash.game.MusicLoop.Spec music;
+
+    /**
+     * game.yml platforms: how far one platform may reach from the clicked block and how many blocks
+     * it may have (setup), and the lighting loop of the true ones (matches).
+     */
+    public record PlatformSettings(int maxRadius, int maxBlocks, long stepMillis, long darkMillis, int lightLevel,
+                                   org.bukkit.potion.PotionEffectType effect, boolean glow, org.bukkit.Color glowColor,
+                                   boolean lights, boolean together, long showMillis, long hideMillis,
+                                   long slowOnMillis, long slowOffMillis, int slowAmplifier) {
+    }
+
+    /** game.yml creature.fear: what a runner feels when their level's creature is close or heard them. */
+    public record FearSettings(boolean enabled, double radius, int heartbeatLayers, boolean redScreen, boolean breathing,
+                               boolean shake) {
+    }
+
+    /** game.yml ambience.bats.attack: now and then every bat of the match dives at the runners. */
+    public record BatAttackSettings(boolean enabled, long minMillis, long maxMillis, long durationMillis, double push,
+                                    int extraPerRunner) {
+    }
 
     // ---------------------------------------------------------------- effects.yml
     private final Map<String, SoundSpec> sounds = new HashMap<>();
@@ -158,6 +184,7 @@ public final class Settings {
         hearts = Math.max(1, g.getInt("player.hearts", 1));
         gameVoidY = g.getDouble("player.void-y", -70);
         goalRadius = Math.max(1, g.getDouble("player.goal-radius", 4));
+        goalPassRadius = Math.max(0.5, Math.min(goalRadius, g.getDouble("player.goal-pass-radius", 1.5)));
         goalCooldownSeconds = Math.max(0, g.getInt("player.goal-cooldown-seconds", 2));
         featherForward = g.getDouble("feather.forward", 1.35);
         featherUpward = g.getDouble("feather.upward", 0.75);
@@ -194,6 +221,57 @@ public final class Settings {
         hazards = new io.github.obedsource.dontsplash.game.Hazards(g.getConfigurationSection("hazards"), log);
         ambience = new io.github.obedsource.dontsplash.game.Ambience.Spec(g.getBoolean("ambience.gloom", true),
                 g.getString("ambience.water-biome", "warm_ocean"));
+        ConfigurationSection bs = g.getConfigurationSection("ambience.bats");
+        if (bs != null && bs.getBoolean("enabled", true)) {
+            int min = Math.max(1, bs.getInt("min", 1));
+            bats = new io.github.obedsource.dontsplash.game.Bats.Spec(Math.max(1, bs.getInt("from-level", 1)),
+                    Math.max(1000L, (long) (bs.getDouble("every-seconds", 8) * 1000)), Math.max(0, Math.min(1, bs.getDouble("chance", 0.5))),
+                    min, Math.max(min, bs.getInt("max", 3)), Math.max(1, bs.getInt("max-alive", 8)),
+                    Math.max(2000L, (long) (bs.getDouble("lifetime-seconds", 25) * 1000)));
+        } else {
+            bats = null;
+        }
+        ConfigurationSection mu = g.getConfigurationSection("ambience.music");
+        List<io.github.obedsource.dontsplash.game.MusicLoop.Track> tracks = new ArrayList<>();
+        ConfigurationSection tr = mu == null ? null : mu.getConfigurationSection("tracks");
+        if (tr != null) {
+            for (String k : tr.getKeys(false)) {
+                double sec = tr.getDouble(k, 0);
+                if (sec > 1) tracks.add(new io.github.obedsource.dontsplash.game.MusicLoop.Track(k, (long) (sec * 1000)));
+            }
+        }
+        music = new io.github.obedsource.dontsplash.game.MusicLoop.Spec(mu == null || mu.getBoolean("enabled", true),
+                (float) Math.max(0, Math.min(1, mu == null ? 1 : mu.getDouble("volume", 1.0))), List.copyOf(tracks));
+        ConfigurationSection pf = g.getConfigurationSection("platforms");
+        if (pf == null) pf = g.createSection("platforms");
+        int radius = Math.max(1, Math.min(32, pf.getInt("max-radius", 5)));
+        platforms = new PlatformSettings(radius, Math.max(1, pf.getInt("max-blocks", (radius * 2 + 1) * (radius * 2 + 1))),
+                Math.max(100L, (long) (pf.getDouble("light-step-seconds", 1.0) * 1000)),
+                Math.max(0L, (long) (pf.getDouble("all-dark-seconds", 2.0) * 1000)),
+                Math.max(1, Math.min(15, pf.getInt("light-level", 15))),
+                "blindness".equalsIgnoreCase(pf.getString("effect", "darkness"))
+                        ? org.bukkit.potion.PotionEffectType.BLINDNESS : org.bukkit.potion.PotionEffectType.DARKNESS,
+                pf.getBoolean("glow", true), io.github.obedsource.dontsplash.util.Items.color(pf.getString("glow-color", "#FFFFFF")),
+                pf.getBoolean("lights", false), !"sequence".equalsIgnoreCase(pf.getString("glow-mode", "together")),
+                Math.max(500L, (long) (pf.getDouble("glow-seconds", 5) * 1000)),
+                Math.max(0L, (long) (pf.getDouble("glow-off-seconds", 10) * 1000)),
+                Math.max(0L, (long) (pf.getDouble("slowness-seconds", 3) * 1000)),
+                Math.max(0L, (long) (pf.getDouble("slowness-off-seconds", 3) * 1000)),
+                Math.max(0, Math.min(5, pf.getInt("slowness-level", 2) - 1)));
+        ConfigurationSection fs = g.getConfigurationSection("creature.fear");
+        if (fs == null) fs = g.createSection("creature.fear");
+        fear = new FearSettings(fs.getBoolean("enabled", true), Math.max(4, fs.getDouble("radius", 22)),
+                Math.max(1, Math.min(5, fs.getInt("heartbeat-layers", 3))), fs.getBoolean("red-screen", true),
+                fs.getBoolean("breathing", true), fs.getBoolean("shake", true));
+        ConfigurationSection ba = g.getConfigurationSection("ambience.bats.attack");
+        if (ba != null && ba.getBoolean("enabled", true)) {
+            long min = Math.max(5000L, (long) (ba.getDouble("min-seconds", 40) * 1000));
+            batAttack = new BatAttackSettings(true, min, Math.max(min, (long) (ba.getDouble("max-seconds", 90) * 1000)),
+                    Math.max(1000L, Math.min(5000L, (long) (ba.getDouble("duration-seconds", 5) * 1000))),
+                    Math.max(0, Math.min(2, ba.getDouble("push", 0.45))), Math.max(0, Math.min(6, ba.getInt("extra-bats-per-runner", 3))));
+        } else {
+            batAttack = new BatAttackSettings(false, 0, 0, 0, 0, 0);
+        }
 
         YamlConfiguration e = effects.get();
         ConfigurationSection snd = e.getConfigurationSection("sounds");

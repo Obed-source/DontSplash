@@ -88,10 +88,21 @@ public final class Arena implements ArenaInfo {
         return levels.isEmpty() ? null : levels.get(0).start();
     }
 
-    /** Playable: at least one level and every level complete, all in a loaded world. */
+    /** True while somebody edits it in setup: no match may be created on it meanwhile. */
+    private volatile boolean editing;
+
+    public boolean editing() {
+        return editing;
+    }
+
+    public void editing(boolean on) {
+        this.editing = on;
+    }
+
+    /** Playable: at least one level and every level complete, all in a loaded world, nobody editing it. */
     @Override
     public boolean playable() {
-        if (!enabled || levels.isEmpty()) return false;
+        if (!enabled || editing || levels.isEmpty()) return false;
         for (Level l : levels) if (!l.complete() || l.world() == null) return false;
         return true;
     }

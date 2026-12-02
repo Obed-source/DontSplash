@@ -11,7 +11,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.entity.EntityCombustEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
@@ -68,6 +67,7 @@ public final class Cascarones implements Listener {
             return t;
         });
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, t -> watch(), 20L, 20L);
     }
 
     /**
@@ -139,17 +139,40 @@ public final class Cascarones implements Listener {
         }, () -> retired(e, c), 1L, 1L);
     }
 
-    /** The carrier left the world (chunk unload, removed by something else): rebuild it at its last place. */
+    /** The carrier was removed (killed by something else, a plugin): rebuild it at its last place. */
     private void retired(Cascaron e, LivingEntity c) {
         if (e.isRemoved() || e.carrier() != c) return;
+        requestRespawn(e);
+    }
+
+    /**
+     * Every second: a creature that stopped ticking lost its carrier. That happens when its chunk
+     * unloads (a level creature spawned while every player was still in the waiting room), and the
+     * carrier's scheduler is not retired for an unload, so nothing else would notice.
+     */
+    private void watch() {
+        long now = System.currentTimeMillis();
+        for (Cascaron e : live) {
+            if (!e.isRemoved() && now - e.lastTick > 3000L) requestRespawn(e);
+        }
+    }
+
+    private void requestRespawn(Cascaron e) {
+        if (e.respawnPending) return;
+        e.respawnPending = true;
         respawnLater(e);
     }
 
+    /** Tries on the region of its last place every second until that chunk is loaded again. */
     private void respawnLater(Cascaron e) {
         Location home = e.home();
-        if (home == null || home.getWorld() == null || !plugin.isEnabled()) return;
+        if (home == null || home.getWorld() == null || !plugin.isEnabled()) {
+            e.respawnPending = false;
+            return;
+        }
         Bukkit.getRegionScheduler().runDelayed(plugin, home, t -> {
-            if (!e.respawn()) respawnLater(e);
+            if (e.respawn()) e.respawnPending = false;
+            else respawnLater(e);
         }, 20L);
     }
 
@@ -159,6 +182,7 @@ public final class Cascarones implements Listener {
             workers.execute(() -> {
                 try {
                     e.pose.evaluate();
+                    e.evaluations.incrementAndGet();
                     e.frame.set(Cascaron.READY);
                 } catch (Throwable t) {
                     e.frame.set(Cascaron.IDLE);
@@ -172,7 +196,7 @@ public final class Cascarones implements Listener {
 
     // ================================================================== vanilla events on carriers and parts
 
-    /** It cannot be hurt; a hit only tells its brain who did it. */
+    /** It cannot be hurt. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent ev) {
         Cascaron e = byEntity(ev.getEntity());
@@ -181,12 +205,28 @@ public final class Cascarones implements Listener {
             return;
         }
         ev.setCancelled(true);
-        if (e.isRemoved()) return;
-        if (ev.getCause() == EntityDamageEvent.DamageCause.VOID) {
-            e.remove();
-            return;
-        }
-        e.hitBy(ev instanceof EntityDamageByEntityEvent by ? by.getDamager() : null);
+        if (!e.isRemoved() && ev.getCause() == EntityDamageEvent.DamageCause.VOID) e.remove();
+    }
+
+    /**
+     * It cannot be hit at all: the attack never happens (no hurt sound, nothing for it to hear,
+     * so a player swinging at it never pulls it away from the noises of the others). A spectator's
+     * swing still means "watch from it".
+     */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onAttack(io.papermc.paper.event.player.PrePlayerAttackEntityEvent ev) {
+        Entity hit = ev.getAttacked();
+        Cascaron e = byEntity(hit);
+        if (e == null && hit.getVehicle() != null) e = byEntity(hit.getVehicle());
+        if (e == null && !isPart(hit)) return;
+        ev.setCancelled(true);
+        if (e != null) e.clicked(ev.getPlayer());
+    }
+
+    /** Projectiles fly through it and land behind, where they make their noise. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onProjectile(org.bukkit.event.entity.ProjectileHitEvent ev) {
+        if (ev.getHitEntity() != null && isPart(ev.getHitEntity())) ev.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

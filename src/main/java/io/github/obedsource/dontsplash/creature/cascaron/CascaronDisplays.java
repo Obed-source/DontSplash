@@ -135,6 +135,16 @@ final class CascaronDisplays {
         }
     }
 
+    /** Scale and height of the main body part, for diagnostics. */
+    String sample() {
+        for (ItemDisplay d : parts) {
+            if (d == null || !d.isValid()) continue;
+            Transformation t = d.getTransformation();
+            return String.format("scale=%.3f ty=%.2f riding=%s", t.getScale().x(), t.getTranslation().y(), d.getVehicle() != null);
+        }
+        return "no-parts";
+    }
+
     int count() {
         int n = 0;
         for (ItemDisplay d : parts) if (d != null) n++;

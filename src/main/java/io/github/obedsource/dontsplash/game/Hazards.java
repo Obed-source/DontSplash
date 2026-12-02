@@ -143,8 +143,10 @@ public final class Hazards {
 
         ConfigurationSection t = s == null ? null : s.getConfigurationSection("toxic-clouds");
         if (enabled && t != null && t.getBoolean("enabled", true)) {
-            toxic = new ToxicClouds.Spec(Math.max(1, t.getInt("from-level", 1)), Math.max(0, Math.min(30, t.getInt("per-level", 3))),
+            toxic = new ToxicClouds.Spec(Math.max(1, t.getInt("from-level", 1)), Math.max(0, Math.min(30, t.getInt("per-level", 8))),
+                    Math.max(0, Math.min(10, t.getInt("more-per-level", 4))),
                     Math.max(1, t.getDouble("radius", 2.5)),
+                    Math.max(0, Math.min(2, t.getDouble("radius-per-level", 0.4))),
                     Math.round(Math.max(1, t.getDouble("active-seconds", 5)) * 1000),
                     Math.round(Math.max(0, t.getDouble("idle-seconds", 5)) * 1000),
                     Math.round(Math.max(0, t.getDouble("warn-seconds", 1)) * 1000),

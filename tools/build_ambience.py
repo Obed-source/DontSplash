@@ -2,12 +2,14 @@
 
   fog       4 soft mist sprites; the campfire signal smoke particle is pointed at them
             (particles/campfire_signal_smoke.json) and the plugin spawns it around each runner
+  toxic     the same mist in blood red on the cosy campfire smoke particle, plus the flat red
+            stain item (nukyhorror:toxic_stain) laid where a toxic cloud appears
   gloom     dark vignette camera overlay (nukyhorror:misc/gloom) worn while inside an arena
-  water     minecraft water_still / water_flow retextured as toxic green sewer sludge with scum.
+  water     minecraft water_still / water_flow retextured as murky olive sewer water with a faint film.
             Water is tinted by the biome: the colours below are made for warm_ocean (#43D5EE), which
             the plugin paints over the arena (game.yml ambience.water-biome)
-  music     every overworld music event replaced by dark sewer ambience (build/music, made by
-            tools/build_music.py): vanilla music never plays on the server
+  music     dark sewer ambience (build/music, made by tools/build_music.py) as dontsplash:music.<track>
+            events the plugin plays back to back; every vanilla music event is silenced
   empty     the invisible item model that carries the overlays
 
 python -I tools/build_ambience.py      (patches src/main/resources/pack/nukyhorror_assets.zip)
@@ -23,9 +25,10 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIP = os.path.join(ROOT, "src", "main", "resources", "pack", "nukyhorror_assets.zip")
 NS = "nukyhorror"
-PREFIXES = (f"assets/{NS}/font/", f"assets/{NS}/textures/font/fog", f"assets/{NS}/textures/particle/fog",
+PREFIXES = (f"assets/{NS}/font/", f"assets/{NS}/textures/font/fog", f"assets/{NS}/textures/particle/fog", f"assets/{NS}/textures/particle/toxic",
+            f"assets/{NS}/textures/item/toxic_stain", f"assets/{NS}/models/item/toxic_stain", f"assets/{NS}/items/toxic_stain",
             f"assets/{NS}/textures/misc/gloom", "assets/minecraft/particles/", "assets/minecraft/sounds.json",
-            f"assets/{NS}/sounds/music/", "assets/minecraft/textures/block/water_", f"assets/{NS}/items/empty",
+            f"assets/{NS}/sounds/music/", "assets/dontsplash/sounds.json", "assets/minecraft/textures/block/water_", f"assets/{NS}/items/empty",
             f"assets/{NS}/models/item/empty")
 MUSIC = os.path.join(ROOT, "build", "music")
 # every music event that can play outside the nether and the end (unknown ones are ignored by older clients)
@@ -53,8 +56,9 @@ def png(a):
     return buf.getvalue()
 
 
-def cloud(seed, size=64):
-    """A soft mist puff filling the particle quad: wispy noisy rim, alpha 0 at the border."""
+def cloud(seed, size=64, cast=(0.95, 1.0, 0.9), strength=0.42):
+    """A soft mist puff filling the particle quad: wispy noisy rim, alpha 0 at the border.
+    cast: colour of the mist (grey with a damp green cast by default)."""
     rng = np.random.default_rng(seed)
     n = periodic_noise(rng, (size, size), 9, 0.6)
     n2 = periodic_noise(rng, (size, size), 22, 0.3)
@@ -68,10 +72,34 @@ def cloud(seed, size=64):
         shape = np.maximum(shape, np.clip(1 - d * d, 0, 1) ** 1.6)
     edge = np.clip(1 - np.sqrt(xx * xx + yy * yy), 0, 1) ** 0.5   # hard zero at the image border
     alpha = shape * edge * (0.45 + 0.75 * n) * (0.8 + 0.3 * n2)
-    alpha = np.clip(alpha, 0, 1) * 0.42
+    alpha = np.clip(alpha, 0, 1) * strength
     light = 0.72 + 0.16 * n2 - 0.08 * (yy + 1) / 2                 # a touch darker underneath
-    rgba = np.dstack([light * 0.95, light, light * 0.9, alpha])    # grey with a damp green cast
+    rgba = np.dstack([light * cast[0], light * cast[1], light * cast[2], alpha])
     return png(rgba)
+
+
+# blood-red mist of the toxic clouds (same puffs as the fog, red, a little thicker)
+TOXIC_CAST = (1.15, 0.2, 0.2)
+
+
+def toxic_stain(size=64, seed=55):
+    """Flat red slime stain drawn where a toxic cloud appears. Alpha is only 0 or 1 (cutout), so
+    it never cuts holes in the water under it."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:size, 0:size] / (size - 1) * 2 - 1
+    n = periodic_noise(rng, (size, size), 7, 0.7)
+    fine = periodic_noise(rng, (size, size), 20, 0.3)
+    d = np.sqrt(xx * xx + yy * yy)
+    edge = 0.78 + 0.28 * (n - 0.5)                    # lumpy outline
+    inside = d < edge
+    # a few loose drops around the rim
+    drops = (d < 0.97) & (d > edge) & (fine > 0.78)
+    mask = inside | drops
+    dark = np.array([0.30, 0.04, 0.06])
+    wet = np.array([0.55, 0.09, 0.11])
+    t = np.clip(0.35 + 0.9 * (fine - 0.5) + 0.25 * (1 - d), 0, 1)[..., None]
+    rgb = dark * (1 - t) + wet * t
+    return png(np.dstack([rgb, mask.astype(float)]))
 
 
 def gloom(w=512, h=256):
@@ -90,33 +118,33 @@ def gloom(w=512, h=256):
     return png(np.dstack([rgb, alpha]))
 
 
-# texture colour = wanted colour / warm_ocean tint (67,213,238); that tint turns these into toxic green
-SLUDGE = np.array([38, 175, 22]) / 255
-MURK = np.array([80, 245, 34]) / 255
-SCUM = np.array([255, 255, 70]) / 255
-GRIT = np.array([40, 95, 12]) / 255
+# Water is multiplied by the biome tint, warm_ocean (67, 213, 238), painted over the arena. Each
+# colour below is the one wanted on screen divided by that tint, so the pool reads as dirty olive
+# sewer water, not neon green. Red can never pass 67 on screen with this tint.
+TINT = np.array([67, 213, 238]) / 255
+SLUDGE = np.array([52, 66, 38]) / 255 / TINT     # deep murk
+MURK = np.array([62, 77, 44]) / 255 / TINT       # lighter swirls
+SCUM = np.array([66, 80, 50]) / 255 / TINT       # faint yellowish film on top
 
 
-def sewer_frames(noise, scum_noise, grit_noise):
-    """noise arrays (frames, h, w) 0..1 -> RGBA frames."""
+def sewer_frames(noise, scum_noise):
+    """noise arrays (frames, h, w) 0..1 -> RGBA frames. Low contrast on purpose: the same tile
+    repeats on every block, and any strong spot shows the block grid."""
     n = noise[..., None]
-    n = np.clip((n - 0.25) / 0.5, 0, 1)
+    n = n * n * (3 - 2 * n)                                    # soft swirls, no hard edges
     rgb = SLUDGE * (1 - n) + MURK * n
-    scum = np.clip((scum_noise - 0.58) / 0.22, 0, 1)[..., None] ** 1.5
-    rgb = rgb * (1 - scum * 0.7) + SCUM * scum * 0.7
-    grit = (grit_noise > 0.8)[..., None] * 0.55
-    rgb = rgb * (1 - grit) + GRIT * grit
-    alpha = 0.9 + 0.07 * scum[..., 0] + 0.03 * noise
-    return np.concatenate([rgb, alpha[..., None]], axis=-1)
+    scum = np.clip((scum_noise - 0.55) / 0.35, 0, 1)[..., None]
+    scum = scum * scum * 0.6
+    rgb = rgb * (1 - scum) + SCUM * scum
+    alpha = 0.88 + 0.06 * scum[..., 0] + 0.03 * noise
+    return np.concatenate([np.clip(rgb, 0, 1), alpha[..., None]], axis=-1)
 
 
 def water_still(frames=32, s=16):
     rng = np.random.default_rng(31)
-    n = periodic_noise(rng, (frames, s, s), 6.0, 0.6)
-    sc = periodic_noise(rng, (frames, s, s), 7.0, 0.5)
-    gr = periodic_noise(rng, (frames, s, s), 12.0, 0.0)
-    a = sewer_frames(n, sc, gr)
-    return png(a.reshape(frames * s, s, 4))
+    n = periodic_noise(rng, (frames, s, s), 3.0, 0.8)
+    sc = periodic_noise(rng, (frames, s, s), 3.5, 0.6)
+    return png(sewer_frames(n, sc).reshape(frames * s, s, 4))
 
 
 def water_flow(frames=32, s=32):
@@ -125,13 +153,12 @@ def water_flow(frames=32, s=32):
     base = periodic_noise(rng, (s, s), 5.0, 0.6)
     streak = periodic_noise(np.random.default_rng(33), (s, s // 4), 3.0, 0.8)
     streak = np.repeat(streak, 4, axis=1)
-    sc = periodic_noise(rng, (s, s), 9.0, 0.5)
-    gr = periodic_noise(rng, (s, s), 16.0, 0.0)
+    sc = periodic_noise(rng, (s, s), 5.0, 0.6)
     out = []
     for f in range(frames):
         k = f * s // frames
-        n = 0.6 * np.roll(base, k, axis=0) + 0.4 * np.roll(streak, k, axis=0)
-        out.append(sewer_frames(n[None], np.roll(sc, k, axis=0)[None], np.roll(gr, k, axis=0)[None])[0])
+        n = 0.7 * np.roll(base, k, axis=0) + 0.3 * np.roll(streak, k, axis=0)
+        out.append(sewer_frames(n[None], np.roll(sc, k, axis=0)[None])[0])
     return png(np.concatenate(out, axis=0))
 
 
@@ -141,14 +168,31 @@ def files():
         out[f"assets/{NS}/textures/particle/fog{i}.png"] = cloud(100 + i)
     out["assets/minecraft/particles/campfire_signal_smoke.json"] = json.dumps(
         {"textures": [f"{NS}:fog{i}" for i in range(4)]}).encode()
+    # toxic clouds: the cosy campfire smoke becomes red mist
+    for i in range(4):
+        out[f"assets/{NS}/textures/particle/toxic{i}.png"] = cloud(200 + i, cast=TOXIC_CAST, strength=0.62)
+    out["assets/minecraft/particles/campfire_cosy_smoke.json"] = json.dumps(
+        {"textures": [f"{NS}:toxic{i}" for i in range(4)]}).encode()
+    # the stain on the ground: a flat quad in the middle of the item box (the display sits on it)
+    out[f"assets/{NS}/textures/item/toxic_stain.png"] = toxic_stain()
+    out[f"assets/{NS}/models/item/toxic_stain.json"] = json.dumps({
+        "textures": {"stain": f"{NS}:item/toxic_stain", "particle": f"{NS}:item/toxic_stain"},
+        "elements": [{"from": [0, 8, 0], "to": [16, 8, 16], "shade": False,
+                      "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#stain"},
+                                "down": {"uv": [0, 0, 16, 16], "texture": "#stain"}}}]}).encode()
+    out[f"assets/{NS}/items/toxic_stain.json"] = json.dumps(
+        {"model": {"type": "minecraft:model", "model": f"{NS}:item/toxic_stain"}}).encode()
     tracks = sorted(f[:-4] for f in os.listdir(MUSIC) if f.endswith(".ogg")) if os.path.isdir(MUSIC) else []
     if tracks:
         for t in tracks:
             with open(os.path.join(MUSIC, t + ".ogg"), "rb") as fh:
                 out[f"assets/{NS}/sounds/music/{t}.ogg"] = fh.read()
-        sounds = [{"name": f"{NS}:music/{t}", "stream": True} for t in tracks]
+        # vanilla music waits 10-20 minutes between songs: silence it, the plugin plays the tracks
+        # itself back to back (dontsplash:music.<track>, category music)
         out["assets/minecraft/sounds.json"] = json.dumps(
-            {e: {"replace": True, "sounds": sounds} for e in MUSIC_EVENTS}, indent=1).encode()
+            {e: {"replace": True, "sounds": []} for e in MUSIC_EVENTS}, indent=1).encode()
+        out["assets/dontsplash/sounds.json"] = json.dumps(
+            {f"music.{t}": {"sounds": [{"name": f"{NS}:music/{t}", "stream": True}]} for t in tracks}, indent=1).encode()
     else:
         print("WARNING: no music built (run tools/build_music.py first): vanilla music stays")
     out[f"assets/{NS}/textures/misc/gloom.png"] = gloom()

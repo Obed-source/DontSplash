@@ -10,6 +10,9 @@ player:
   void-y: -70
   # A pressure plate counts as a level's goal if it is this close (blocks) to the goal set in setup
   goal-radius: 4.0
+  # Passing the goal counts by itself (walking, swimming or jumping over it): blocks around the goal
+  # point that reach it. The plate is only decoration now.
+  goal-pass-radius: 1.5
   # Seconds a player must wait between two goal plates
   goal-cooldown-seconds: 2
 
@@ -41,22 +44,22 @@ default-difficulty: normal
 difficulties:
   easy:
     icon: LIME_DYE
-    speed-first: 0.7
-    speed-last: 1.4
+    speed-first: 0.8
+    speed-last: 1.8
     # multiplies creature.hearing-range
     hearing: 0.8
     # players in the water closer than this to the noise get caught
     kill-radius: 4.0
   normal:
     icon: YELLOW_DYE
-    speed-first: 0.85
-    speed-last: 1.9
+    speed-first: 1.0
+    speed-last: 2.6
     hearing: 1.0
     kill-radius: 5.0
   hard:
     icon: RED_DYE
-    speed-first: 1.0
-    speed-last: 2.4
+    speed-first: 1.2
+    speed-last: 3.2
     hearing: 1.25
     kill-radius: 6.0
 
@@ -87,14 +90,19 @@ hazards:
     # blocks per tick the puffs drift sideways
     drift: 0.01
   # Lingering poison clouds that pop up at random spots of the level zones: active-seconds on,
-  # idle-seconds off, new spots every time. The first warn-seconds they only bubble. Touching a live
+  # idle-seconds off, new spots every time. A red stain marks each spot (it grows to the cloud's size
+  # during the first warn-seconds, when they only bubble) and red mist hangs over it. Touching a live
   # one is like being caught (totem back to the checkpoint, otherwise out).
   toxic-clouds:
     enabled: true
     from-level: 1
-    # clouds per level (only levels somebody is on)
-    per-level: 3
+    # clouds on level 1 (only levels somebody is on)...
+    per-level: 8
+    # ...and this many more on every next level (level 3 = per-level + 2 x this)
+    more-per-level: 4
     radius: 2.5
+    # every next level the clouds are this much wider (blocks, up to 8)
+    radius-per-level: 0.4
     active-seconds: 5
     idle-seconds: 5
     warn-seconds: 1
@@ -126,8 +134,45 @@ ambience:
   # dark vignette over the screen of everyone inside an arena (players and spectators)
   gloom: true
   # Biome painted over every level zone when a match starts. It tints the (retextured) water:
-  # warm_ocean makes the sewer water toxic green. none = leave the map alone
+  # warm_ocean gives the (retextured) water its murky sewer green. none = leave the map alone
   water-biome: warm_ocean
+  # Bats that burst out now and then around the runners, inside their level zone. Only the match
+  # sees them.
+  bats:
+    enabled: true
+    from-level: 1
+    # every this many seconds each runner has "chance" (0-1) of getting a flock nearby
+    every-seconds: 8
+    chance: 0.5
+    # bats per flock
+    min: 1
+    max: 3
+    # most bats alive at once in one match
+    max-alive: 8
+    # seconds a bat stays before it goes
+    lifetime-seconds: 25
+    # Now and then, on any level, every bat dives at the runners: a screech, small shoves (no
+    # damage) for duration-seconds (5 at most), then they fly off.
+    attack:
+      enabled: true
+      # random wait between two attacks
+      min-seconds: 40
+      max-seconds: 90
+      duration-seconds: 5
+      # how hard a bat shoves (0 = not at all)
+      push: 0.45
+      # bats that burst out around every runner when it starts (on top of those already flying)
+      extra-bats-per-runner: 3
+  # Horror music for everybody, always: one track after another (vanilla music is silenced by the
+  # pack). Players control it with their own music volume slider.
+  music:
+    enabled: true
+    volume: 1.0
+    # track (pack sound dontsplash:music.<name>) and its length in seconds
+    tracks:
+      sewer0: 110
+      sewer1: 125
+      sewer2: 100
 
 # El Cascaron. One per level and match; only its match sees and hears it.
 creature:
@@ -149,6 +194,52 @@ creature:
   search-ticks: 60
   # The roar darkens the screen of match players within this radius (0 = off)
   roar-darkness-radius: 20
+  # Fear: what a runner feels when the creature of their level is close (stronger the closer it
+  # gets) and for a few seconds after it heard a noise they made. Only that runner feels it.
+  fear:
+    enabled: true
+    # blocks: it starts this close
+    radius: 22
+    # heartbeats played on top of each other (louder; 1-5), at master volume
+    heartbeat-layers: 3
+    # red screen edges, deeper the closer it is (needs Fancy graphics or better on the client)
+    red-screen: true
+    # heavy breathing once it is fairly close
+    breathing: true
+    # the screen shakes (hit tilt, no damage) when it is right there, and when it hears you
+    shake: true
   # Full-screen jumpscare overlay when it catches you. Needs the overlay texture in the resource pack
   # (tools/build_screamer.py adds it); leave it off until then or players see a missing texture.
   screamer: false
+
+# Lit platforms. In arena setup the stick picks the TRUE platforms (in the order they will light up)
+# and the feather the FALSE ones (they look the same but nothing holds you: you fall into the water).
+# A level with platforms gives its runners steady darkness (see effect) instead of the list hazards, so the
+# lights stand out; fog, gloom and toxic clouds stay.
+platforms:
+  # setup: blocks from the clicked block a platform may reach (more = it touches a wall or a floor: refused)
+  max-radius: 5
+  # setup: most blocks one platform may have
+  max-blocks: 121
+  # How the true platforms show themselves (only to the runners on that level):
+  #   together: all at once for glow-seconds, then nothing for glow-off-seconds, again and again
+  #   sequence: one after another in their order (light-step-seconds apart), then all-dark-seconds
+  glow-mode: together
+  glow-seconds: 5
+  glow-off-seconds: 10
+  light-step-seconds: 1.0
+  all-dark-seconds: 2.0
+  # light blocks over the platforms too (false = only the glowing outline)
+  lights: false
+  # what runners of a platform level get instead of the list hazards: blindness or darkness
+  effect: darkness
+  # ...plus slowness that comes and goes, always: slowness-seconds on, slowness-off-seconds off
+  # (slowness-seconds: 0 = no slowness)
+  slowness-level: 2
+  slowness-seconds: 3
+  slowness-off-seconds: 3
+  # light level of the lights (1-15)
+  light-level: 15
+  # while lit, a true platform also gets a glowing outline (seen through walls and darkness)
+  glow: true
+  glow-color: "#FFFFFF"

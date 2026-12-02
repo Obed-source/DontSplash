@@ -277,7 +277,11 @@ public final class LobbyDisplays implements Listener {
 
     public String describeNpc(String id) {
         Npc n = npcs.get(id);
-        return n == null || n.at == null ? "-" : ArenaManager.full(n.at);
+        if (n == null || n.at == null) return "-";
+        String body = backend == Backend.MANNEQUIN ? (n.body != null && n.body.isValid() ? "body ok" : "NO body")
+                : backend == Backend.CITIZENS ? "citizens" : "no backend";
+        String label = n.title.isEmpty() ? "" : (n.label != null && n.label.isValid() ? ", label ok" : ", NO label");
+        return ArenaManager.full(n.at) + " (" + body + label + (n.at.isChunkLoaded() ? "" : ", chunk not loaded") + ")";
     }
 
     private static void save(YamlFile f, String path, String value) {
@@ -303,6 +307,22 @@ public final class LobbyDisplays implements Listener {
             if (backend != Backend.NONE && !n.title.isEmpty() && (n.label == null || !n.label.isValid())) {
                 Sched.at(n.at, () -> spawnLabel(n));
             }
+            // a show sent before the client had the entity (joined far away, chunk not loaded yet,
+            // spawned while the player was elsewhere) is lost: show it again to whoever misses it
+            reshow(n.body);
+            reshow(n.label);
+            reshow(n.citizenEntity);
+        }
+        for (Holo h : holos.values()) reshow(h.hitbox);
+    }
+
+    private void reshow(Entity e) {
+        if (e == null || !e.isValid()) return;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (p.getWorld() != e.getWorld() || !allowed(p) || p.canSee(e)) continue;
+            Sched.entity(p, () -> {
+                if (e.isValid() && allowed(p) && !p.canSee(e)) p.showEntity(plugin, e);
+            });
         }
     }
 

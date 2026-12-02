@@ -92,9 +92,15 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
     private int hazardTicks;
     /** Lingering damage clouds on the level zones (null = off). */
     private volatile ToxicClouds toxic;
+    private volatile Bats bats;
+    private volatile PlatformLights lights;
+    private final Fear fear;
+    /** Runners who got the steady darkness of a platform level (taken off when they leave it). */
+    private final Set<UUID> darkened = ConcurrentHashMap.newKeySet();
 
     Match(DontSplash plugin, Player owner, Arena arena, MatchSettings settings) {
         this.plugin = plugin;
+        this.fear = new Fear(plugin.settings().fear, pl -> plugin.ambience().gloom(pl), pl -> plugin.ambience().clear(pl));
         this.owner = owner.getUniqueId();
         this.ownerName = owner.getName();
         this.arena = arena;
@@ -314,6 +320,8 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         }
         boolean played = gp.playingSince > 0 || gp.finished || !gp.alive;
         clearHazards(p);
+        if (lights != null) lights.forget(p);
+        fear.reset(p);
         saveStats(gp);
         if (played && !leftEarly && startedAt > 0 && p.isOnline()) plugin.rewards().played(p);
         for (Cascaron e : creatures.values()) {
@@ -478,7 +486,11 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
             list = online();
         }
         hazards = plugin.settings().hazards.roll(arena.levelCount());
-        if (plugin.settings().hazards.toxic != null) toxic = new ToxicClouds(plugin.settings().hazards.toxic, new ToxicHost());
+        ToxicHost host = new ToxicHost();
+        if (plugin.settings().hazards.toxic != null) toxic = new ToxicClouds(plugin.settings().hazards.toxic, host);
+        if (plugin.settings().bats != null) bats = new Bats(plugin.settings().bats, plugin.settings().batAttack, arena, host::runners, host::audience);
+        PlatformLights pl = new PlatformLights(plugin.settings().platforms, arena, host::runners);
+        if (pl.any()) lights = pl;
         hazardTicker = Sched.globalTimer(t -> hazardTick(), 5L, 5L);
         plugin.ambience().paint(arena);
         Location spawn = arena.spawn();
@@ -513,27 +525,78 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
             for (GamePlayer gp : players.values()) if (running(gp)) run.add(gp);
         }
         long elapsed = System.currentTimeMillis() - startedAt;
+        // the goal counts by passing it (walking, swimming or jumping over it); the plate is decoration
+        for (GamePlayer gp : run) {
+            Player p = Bukkit.getPlayer(gp.id);
+            if (p != null) Sched.entity(p, () -> {
+                if (passedGoal(p)) reachGoal(p);
+            });
+        }
         ToxicClouds tc = toxic;
         if (tc != null) tc.tick(elapsed);
+        Bats bt = bats;
+        if (bt != null) bt.tick(elapsed);
+        PlatformLights pl = lights;
+        if (pl != null) pl.tick(elapsed);
+        fear.tick(new ToxicHost().runners(), creatures::get);
         for (GamePlayer gp : run) {
             int level = gp.level;
-            List<Hazards.Hazard> list = hz.getOrDefault(level, List.of());
+            // a level with platforms: steady darkness (the lights stand out) instead of the list hazards
+            boolean dark = platformLevel(level);
+            List<Hazards.Hazard> list = dark ? List.of() : hz.getOrDefault(level, List.of());
             boolean foggy = cfg.fog != null && level >= cfg.fogFromLevel;
-            if (list.isEmpty() && !foggy) continue;
+            boolean undark = !dark && darkened.contains(gp.id);
+            if (list.isEmpty() && !foggy && !dark && !undark) continue;
             Player p = Bukkit.getPlayer(gp.id);
             if (p == null) continue;
             Sched.entity(p, () -> {
                 // still running that same level? (it may have changed, become a spectator or left meanwhile)
                 Session s = plugin.sessions().get(p.getUniqueId());
                 if (ended || !running(gp) || gp.level != level || s == null || s.state() != PlayerState.PLAYING || s.match() != this) return;
+                var ps = plugin.settings().platforms;
+                if (undark && darkened.remove(gp.id)) {
+                    p.removePotionEffect(ps.effect());
+                    removePlatformSlowness(p, ps.slowAmplifier());
+                }
+                if (dark) {
+                    PotionEffect cur = p.getPotionEffect(ps.effect());
+                    if (cur == null || cur.getDuration() < 60) {
+                        p.addPotionEffect(new PotionEffect(ps.effect(), 140, 0, false, false, false));
+                    }
+                    // slowness that comes and goes, always (slowness-seconds on, slowness-off-seconds off)
+                    long cycle = ps.slowOnMillis() + ps.slowOffMillis();
+                    boolean slow = ps.slowOnMillis() > 0 && (cycle == ps.slowOnMillis() || elapsed % cycle < ps.slowOnMillis());
+                    if (slow) {
+                        PotionEffect sc = p.getPotionEffect(PotionEffectType.SLOWNESS);
+                        if (sc == null || (sc.getAmplifier() == ps.slowAmplifier() && sc.getDuration() < 20)) {
+                            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, ps.slowAmplifier(), false, false, false));
+                        }
+                    } else {
+                        removePlatformSlowness(p, ps.slowAmplifier());
+                    }
+                    darkened.add(gp.id);
+                }
                 if (foggy) plugin.fogs().update(p, cfg.fog);
                 for (Hazards.Hazard h : list) h.apply(p, refresh, elapsed);
             });
         }
     }
 
-    /** Names of the hazards of a level ("" when it has none). */
+    /** Takes off only the platform slowness (never the grab's, which is much stronger). */
+    private static void removePlatformSlowness(Player p, int amplifier) {
+        PotionEffect sc = p.getPotionEffect(PotionEffectType.SLOWNESS);
+        if (sc != null && sc.getAmplifier() == amplifier) p.removePotionEffect(PotionEffectType.SLOWNESS);
+    }
+
+    /** A level with true or false platforms (lit platforms mode). */
+    private boolean platformLevel(int level) {
+        Level l = arena.level(level);
+        return l != null && l.hasPlatforms();
+    }
+
+    /** Names of the hazards of a level ("" when it has none; a platform level only has darkness). */
     public String hazardNames(int level) {
+        if (platformLevel(level)) return "";
         List<Hazards.Hazard> list = hazards.getOrDefault(level, List.of());
         List<String> names = new ArrayList<>();
         for (Hazards.Hazard h : list) names.add(plugin.settings().lang.format("hazards." + h.id()));
@@ -543,9 +606,14 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
     /** Takes every hazard effect off a player (level change, spectator, lobby). */
     public void clearHazards(Player p) {
         Map<Integer, List<Hazards.Hazard>> hz = hazards;
+        boolean wasDark = darkened.remove(p.getUniqueId());
         Sched.entity(p, () -> {
             for (List<Hazards.Hazard> list : hz.values()) for (Hazards.Hazard h : list) h.clear(p);
             Hazards.heavy(p, false);
+            if (wasDark) {
+                p.removePotionEffect(plugin.settings().platforms.effect());
+                removePlatformSlowness(p, plugin.settings().platforms.slowAmplifier());
+            }
         });
     }
 
@@ -619,12 +687,29 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
             if (m != p) Fx.msg(m, "match.player-level", "player", p.getName(), "level", gp.level, "levels", arena.levelCount());
         }
         Fx.msg(p, "match.level-reached", "level", gp.level, "levels", arena.levelCount());
-        List<Hazards.Hazard> before = hazards.getOrDefault(from, List.of()), next = hazards.getOrDefault(gp.level, List.of());
+        List<Hazards.Hazard> before = hazards.getOrDefault(from, List.of());
+        List<Hazards.Hazard> next = platformLevel(gp.level) ? List.of() : hazards.getOrDefault(gp.level, List.of());
         Sched.entity(p, () -> {
             for (Hazards.Hazard h : before) if (!next.contains(h)) h.clear(p);
         });
         announceHazards(p, gp.level);
         spawnCreature(gp.level);
+    }
+
+    /**
+     * The player is over their level's goal: within goal-pass-radius of it sideways and at most a
+     * jump above it (or a little below, wading). No plate needed.
+     */
+    private boolean passedGoal(Player p) {
+        if (!nearGoal(p)) return false;
+        GamePlayer gp = player(p.getUniqueId());
+        Level lv = gp == null ? null : arena.level(gp.level);
+        Location g = lv == null ? null : lv.goal();
+        if (g == null) return false;
+        Location at = p.getLocation();
+        double dx = at.getX() - g.getX(), dz = at.getZ() - g.getZ(), dy = at.getY() - g.getY();
+        double r = plugin.settings().goalPassRadius;
+        return dx * dx + dz * dz <= r * r && dy >= -1.0 && dy <= 3.0;
     }
 
     /** True when the player stands close enough to their level's goal (cheap check before the console command). */
@@ -806,6 +891,7 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         CreatureType type = plugin.creatures().getOrDefault(arena.level(level).creatureType());
         Location copy = at.clone();
         Sched.entity(e.carrier(), () -> type.hear(e, copy));
+        if (source != null) fear.alert(source);
         return true;
     }
 
@@ -1049,6 +1135,9 @@ public final class Match implements io.github.obedsource.dontsplash.api.Match {
         if (ticker != null) ticker.cancel();
         if (hazardTicker != null) hazardTicker.cancel();
         if (toxic != null) toxic.clear();
+        if (bats != null) bats.clear();
+        if (lights != null) lights.clear();
+        fear.clear();
         if (reason == EndReason.SHUTDOWN) {
             for (Player p : online()) {
                 remove(p, LeaveReason.MATCH_END, false);

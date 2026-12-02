@@ -9,9 +9,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
@@ -140,7 +138,8 @@ final class CascaronBehavior {
         Location base = home != null && home.getWorld() == here.getWorld() && home.distanceSquared(here) < 36 * 36 ? home : here;
         double a = r.nextDouble(Math.PI * 2), d = 6 + r.nextDouble(12);
         Location to = new Location(here.getWorld(), base.getX() - Math.sin(a) * d, here.getY(), base.getZ() + Math.cos(a) * d);
-        e.walkTo(to, 1.0, 1.2);
+        // higher levels: it roams faster too, not only when it runs to a noise
+        e.walkTo(to, Math.max(1.0, host.speedMultiplier()), 1.2);
         e.clearLook();
     }
 
@@ -349,19 +348,7 @@ final class CascaronBehavior {
 
     // ================================================================== reactions
 
-    /** Something hit it (it never takes damage). A running player who hits it gives away where they are. */
-    void onHit(Cascaron e, Entity attacker) {
-        Entity src = attacker instanceof Projectile pr && pr.getShooter() instanceof Entity sh ? sh : attacker;
-        if (src instanceof Player p) {
-            if (host.isTarget(p)) {
-                if (ThreadLocalRandom.current().nextInt(3) == 0) sound(e.location(), "hurt", 1.2f, 1.3f);
-                hear(e, p.getLocation().getBlock());
-            } else if (e.canSee(p)) {
-                host.spectate(p, e);
-            }
-        }
-    }
-
+    /** A click on it (left or right; it cannot be hit): only spectators react, they watch from it. */
     void onClick(Cascaron e, Player player) {
         if (!host.isTarget(player) && e.canSee(player)) host.spectate(player, e);
     }

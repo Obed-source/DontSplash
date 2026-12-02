@@ -84,7 +84,7 @@ public final class AdminCommand implements TabExecutor {
             case "creatures" -> {
                 for (Match m : plugin.matches().all()) {
                     m.creatures().forEach((lv, e) -> sender.sendMessage(Text.parse("&7" + m.name() + " &8L" + lv + " &f"
-                            + plugin.creatures().getOrDefault(m.arenaData().level(lv).creatureType()).describe(e))));
+                            + plugin.creatures().getOrDefault(m.arenaData().level(lv).creatureType()).describe(e) + " &8| &7" + e.debug(sender instanceof org.bukkit.entity.Player pl ? pl : null))));
                 }
             }
             default -> {
@@ -214,7 +214,7 @@ public final class AdminCommand implements TabExecutor {
         // a positive number now that drops to 0 = created then culled.
         final Cascaron fe = e;
         p.getScheduler().runDelayed(plugin, t ->
-                p.sendMessage(Text.parse("&7 [debug +1s] item displays on the model: &f" + fe.displayCount())), null, 20L);
+                p.sendMessage(Text.parse("&7 [debug +1s] &f" + fe.debug(p))), null, 20L);
     }
 
     private void coins(CommandSender sender, String[] args) {
