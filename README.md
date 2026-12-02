@@ -4,7 +4,7 @@
 
 Funciona en **Paper, Purpur y Folia, de 1.21.4 a 26.x**, con Java 21. No necesita otros plugins: Vault, PlaceholderAPI y Citizens se usan si están instalados.
 
-[Wiki completa](docs/wiki/Home.md) · [Descargar la última versión](https://github.com/Obed-source/DontSplash/releases/latest) · [Discord de soporte](https://discord.gg/Gwwqu9c4rz)
+[Wiki completa](https://github.com/Obed-source/DontSplash/wiki) · [Descargar la última versión](https://github.com/Obed-source/DontSplash/releases/latest) · [Discord de soporte](https://discord.gg/Gwwqu9c4rz)
 
 ---
 
@@ -81,7 +81,7 @@ Los tiempos, el color del brillo y los efectos se cambian en `game.yml`. Tambié
 | `/arena create\|edit\|setspawn\|setgoal\|nextlevel\|undo\|push\|finish\|cancel\|list\|info\|tp\|delete` | Crear mapas (`dontsplash.setup`) |
 | `/ds reload\|setlobby\|setwaiting\|build\|matches\|end\|hologram\|npc\|coins` | Administración (`dontsplash.admin`) |
 
-Todos los comandos y permisos: [wiki](docs/wiki/Comandos-y-permisos.md). Placeholders de PlaceholderAPI con `%dontsplash_...%`: [wiki](docs/wiki/Placeholders.md).
+Todos los comandos y permisos: [wiki](https://github.com/Obed-source/DontSplash/wiki/Comandos-y-permisos). Placeholders de PlaceholderAPI con `%dontsplash_...%`: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeholders).
 
 <p align="center"><img src="docs/images/h_support_es.png" alt="Soporte"></p>
 
