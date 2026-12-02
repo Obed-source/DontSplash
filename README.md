@@ -104,7 +104,7 @@ Every placeholder: [wiki](https://github.com/Obed-source/DontSplash/wiki/Placeho
 
 <p align="center"><img src="docs/images/h_support_en.png" alt="Support"></p>
 
-For questions and bug reports, visit our [Discord](https://discord.gg/Gwwqu9c4rz).
+For questions and bug reports, visit our [Discord](https://discord.gg/Gwwqu9c4rz).<br>
 Source code on [GitHub](https://github.com/Obed-source/DontSplash) · Full guide in the [wiki](https://github.com/Obed-source/DontSplash/wiki)<br>
 Languages included: English and Spanish. Copy a language file to translate it.
 
