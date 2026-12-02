@@ -1,0 +1,107 @@
+[CENTER][IMG]https://i.ibb.co/r2d0XPZh/dontsplash-banner-en.png[/IMG]
+
+[SIZE=5][B]A water parkour minigame where a blind creature hunts by sound.[/B][/SIZE]
+Players cross each level of an arena jumping from platform to platform. Every fall and every stroke in the water makes noise, and El Cascaron runs to it. Get caught in the water near that noise and it drags you out of the match.
+
+[B]Paper, Purpur and Folia · 1.21.4 to 26.x · Java 21[/B]
+Vault, PlaceholderAPI and Citizens are used when installed. Nothing else is needed.[/CENTER]
+
+[CENTER][IMG]https://i.ibb.co/F4JQtzGX/dontsplash-h-how-en.png[/IMG]
+[IMG]https://i.ibb.co/2HYrYVs/dontsplash-how-en.png[/IMG][/CENTER]
+
+[LIST]
+[*][B]A goal per level.[/B] A level ends when you pass its goal. The last goal wins the match.
+[*][B]Noise.[/B] Falling or swimming in the water makes noise. A snowball makes noise where it lands, so it pulls the creature away from you.
+[*][B]Tools.[/B] The feather launches you where you look. Each totem in your hand saves you once: back to the start of the level instead of out.
+[*][B]Shoving.[/B] On the levels you choose, players can push each other. They never take damage from it.
+[/LIST]
+
+[CENTER][IMG]https://i.ibb.co/p6fwbwG5/dontsplash-h-creature-en.png[/IMG]
+[IMG]https://i.ibb.co/q3snLP3g/dontsplash-creature-en.png[/IMG][/CENTER]
+
+El Cascaron is a custom animated model: it stalks, roars, slams the water and grabs its victim. Each match has its own creature on every level, seen only by that match.
+[LIST]
+[*]It is blind and hunts what it hears: it runs to the last noise in its zone, searches around it, then goes back to roaming.
+[*]It gets faster every level. The difficulty sets how fast it starts and ends, how far it hears and how close to the noise it grabs.
+[*]It can't be hit, and projectiles fly through it.
+[*][B]Fear.[/B] When it is close, the screen edges turn red, a heartbeat pounds louder and faster, you hear heavy breathing and the screen shakes. When it hears you, you feel it at once.
+[/LIST]
+
+[CENTER][IMG]https://i.ibb.co/zVgM6f7p/dontsplash-h-platforms-en.png[/IMG]
+[IMG]https://i.ibb.co/PbwYz2b/dontsplash-platforms-en.png[/IMG][/CENTER]
+
+A level type built on memory. In setup you right click one block of each platform to mark it [B]true[/B] or [B]false[/B]:
+[LIST]
+[*]The true ones glow together for a few seconds, then go dark, again and again. Only the players on that level see it.
+[*]The false ones look exactly the same. Step on one and you drop into the water, splash included.
+[*]Runners on these levels play under darkness and slowness that comes and goes.
+[/LIST]
+Timings, glow color and effects are in game.yml. A one-after-another mode is included too.
+
+[CENTER][IMG]https://i.ibb.co/qLP6Bnh3/dontsplash-h-hazards-en.png[/IMG][/CENTER]
+
+[LIST]
+[*][B]Fog[/B] thick around every runner.
+[*][B]Random hazards per level[/B]: darkness, blindness or heavy water (slow, no jumping). They come and go, and the whole match gets the same ones. Add your own with potion effects and particles.
+[*][B]Blood clouds[/B]: red stains and red mist at random spots. Touching one counts as being grabbed. More of them, and wider, on every level.
+[*][B]Bats[/B] burst out around the players, and now and then all of them attack at once with a screech and a shove.
+[*]Sewer water, a dark vignette and horror music during the match, from the resource pack the plugin hosts itself.
+[/LIST]
+
+[CENTER][IMG]https://i.ibb.co/Xfgr94SM/dontsplash-h-matches-en.png[/IMG][/CENTER]
+
+[LIST]
+[*]Every player can open a match: map, player limit, difficulty, public or private. Private matches get join requests the owner accepts or denies.
+[*]Several matches can run [B]on the same map at the same time[/B]. Each one sees only its own players, creature, clouds and bats.
+[*]Players who are out keep watching through another player's view.
+[*]Stats per player (wins, best time, streaks, levels completed, totems used and more) with leaderboards.
+[/LIST]
+
+[CENTER][IMG]https://i.ibb.co/1tTgWsmZ/dontsplash-h-setup-en.png[/IMG][/CENTER]
+
+[B]/arena create <id>[/B] starts setup with a chat tutorial that shows what is missing and has clickable commands:
+[LIST=1]
+[*]Start of level 1 ([B]/arena setspawn[/B]).
+[*]The level zone with the wand (two corners).
+[*]Where the creature waits (spawn egg).
+[*]The goal ([B]/arena setgoal[/B]), with a pressure plate as decoration if you like.
+[*]True platforms with the stick and false ones with the feather (optional).
+[*][B]/arena nextlevel[/B] for the next level, [B]/arena finish[/B] to save.
+[/LIST]
+[B]/arena edit <id>[/B] takes you to the map to add levels or platforms. Nobody can open a match on a map while it is being edited.
+
+[CENTER][IMG]https://i.ibb.co/pgzGvKZ/dontsplash-h-shop-en.png[/IMG][/CENTER]
+
+[LIST]
+[*][B]Shop[/B] of extras for the next match: more snowballs, feathers, totems, potion effects, items or commands you set up.
+[*][B]Cosmetics[/B]: particle trails (trail, helix, halo, orbit, cloud, ring, spiral), projectile trails and glow colors. Sold in-game or given by permission.
+[*][B]Coins[/B] of its own, or your economy through Vault. Earned by playing, winning, play time and milestones.
+[*]Lobby with shop and cosmetics NPCs, holograms with per-player leaderboards, sidebar, tab list, chat split between lobby and each match, and hotbar items with actions.
+[/LIST]
+
+[CENTER][IMG]https://i.ibb.co/FCM8c28/dontsplash-h-commands-en.png[/IMG][/CENTER]
+
+[CODE]Players (dontsplash.play)
+/game create | list | join <owner> | random | leave | start | cancel | accept | deny | info
+/lobby   /profile   /cosmetics   /shop   /coins
+
+Arena setup (dontsplash.setup)
+/arena create | edit | setspawn | setgoal | nextlevel | undo | push | finish | cancel
+       list | info | tp | delete | name | description | icon | toggle
+
+Admin (dontsplash.admin)
+/ds reload | setlobby | setwaiting | build | matches | end | hologram | npc | coins[/CODE]
+
+[CENTER][IMG]https://i.ibb.co/prwgrZfX/dontsplash-h-placeholders-en.png[/IMG][/CENTER]
+
+With PlaceholderAPI: [B]%dontsplash_<name>%[/B]
+[CODE]%dontsplash_coins%   %dontsplash_stat_wins%   %dontsplash_stat_best_time_formatted%
+%dontsplash_top_wins_1_name%   %dontsplash_top_wins_1_value%
+%dontsplash_match_map%   %dontsplash_match_alive%   %dontsplash_player_level%[/CODE]
+
+[CENTER][IMG]https://i.ibb.co/N2zK4BgP/dontsplash-h-support-en.png[/IMG]
+
+Questions and bug reports on [URL='https://discord.gg/Gwwqu9c4rz']Discord[/URL].
+Languages included: English and Spanish. Copy a lang file to translate it.
+
+[SIZE=2]Enjoying DontSplash? [URL='https://paypal.me/obedmontano']Buy me a coffee[/URL][/SIZE][/CENTER]
